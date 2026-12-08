@@ -35,7 +35,9 @@ Bare pln leaves comparison selection to native Plannotator.
 
 Other options pass through to native review. Use "pln review ./staged" for a
 directory named like a short command. TESSERA_PLANNOTATOR overrides the binary.
-Manual feedback returns to this terminal; no agent is selected automatically.
+Use Threads in the diff to select a connected native agent and send comments.
+The native Inbox must be running. Final CLI decisions return to this terminal;
+no agent is selected automatically.
 EOF
 }
 

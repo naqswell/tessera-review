@@ -8,8 +8,10 @@ These requirements were agreed during the design interview on 2026-12-08. Agreem
 
 ## Product and packaging
 
+- Do not modify, fork, inject styles/scripts into, or replace the Plannotator interface. Use its supported native UI. Design prototypes guide Tessera-owned controls only.
+
 - Use the Tessera family name and independent component repositories.
-- Keep `tessera-review` independent of the existing Neovim setup. Do not rename or move that setup as part of this design.
+- Keep tessera-review and tessera-nvim independent. An explicitly selected combined installation may delegate to each module's installer; neither module implicitly clones, updates or removes the other.
 - Allow users to select modules rather than install a mandatory bundle.
 - Support agent-assisted installation from repository instructions backed by repeatable installation commands.
 - Provide installation, diagnostics, explicit updates, rollback, and removal.
@@ -103,7 +105,7 @@ The following defaults apply to the assigned agent, not to the user's manual Git
 - Whether upstream storage and delivery can represent all task lifecycle requirements without extra state.
 - The concrete strict isolation boundary and permission-grant mechanism.
 - Stable Inbox publication under the currently allowed host ports.
-- Exact dependency versions, license, release configuration, and public hosting. Rust and native binary distribution are the proposed implementation direction; see [the stack](stack.md).
+- Packaged releases and installation support beyond the tested platform. The current tested dependency baseline, MIT license and public repositories are documented in README.md; see [the stack](stack.md).
 - Approval scope and duration for operations configured as ask; one-time permission semantics have been proposed but not yet agreed.
 
 Resolve technical facts through inspection and experiments before asking the user to choose implementation details.

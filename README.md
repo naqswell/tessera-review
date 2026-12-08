@@ -4,7 +4,7 @@ A small integration module for a native [Plannotator](https://github.com/backnot
 
 **Status: simplified development module.** Plannotator owns the UI, review history, threads and native feedback delivery. The selected harness owns its agent sessions. Tessera provides a read-only compatibility check, an optional English prompt preset, an opt-in Rex browser setup script and installation instructions. There is no Tessera task database, agent launcher, callback server, feedback dispatcher or background service in the active module.
 
-Start with [installation and removal](docs/installation.md): choose one harness and optional integrations, preserving existing configuration.
+Start with [installation and removal](docs/installation.md). Manual review works without an agent or Neovim; connect a selected harness only when agent feedback is needed. For the editor combination, see [install together or separately](docs/install-together.md).
 
 ## Installation
 
@@ -18,15 +18,20 @@ cd "$HOME/tessera-review"
 For manual review, install the short entry point and run it from the desired worktree:
 
 ```sh
-sh scripts/install.sh --with-rex
-pln --help
-pln
-pln uncommitted
+sh scripts/install.sh
+# Add --with-rex only when Rex browser routing is selected.
 ```
 
-Use a new zsh terminal after installation. See [manual worktree review](docs/manual-review.md) for existing shells, comparison modes and feedback ownership.
+Open a new zsh terminal after installation (or source your own startup file once), then run:
 
-For independently written line comments and an explicit native agent picker, use [manual feedback through Inbox](docs/manual-feedback.md). An agent need not publish the first review for this path.
+```sh
+pln --help
+pln uncommitted         # From the intended worktree
+```
+
+Python 3 is required for preserving native JSON settings. Neovim, Rex, Rust and agent authentication are not required for this standalone review setup. With Rex selected, its existing CLI is also required. See [manual worktree review](docs/manual-review.md) for existing shells, comparison modes and feedback ownership.
+
+For line comments, use [Threads directly in the diff](docs/manual-feedback.md), choose the exact connected agent once and send. General Inbox navigation is secondary. No Plannotator interface modifications are planned.
 
 The default [workflow](docs/workflow.md) opens a review when a change is ready. A persistent native Inbox window inside Rex is optional; no manual page-reload loop is prescribed.
 
@@ -76,7 +81,7 @@ TESSERA_PLANNOTATOR=/absolute/path/to/plannotator \
 
 Harness connection instructions are in [native setup](docs/native-setup.md). Use supported upstream installers and integrations; preserve existing settings and inspect changes before applying them. The diagnostic command never installs anything. The optional Rex setup runs only when explicitly selected. The diagnostic binary is not required to keep using Plannotator.
 
-No blanket disabling of AI, sharing, browser opening, update notices or native history is part of the setup. Choose those in Plannotator. Auto-update is already opt-in in the tested release. No private home, copied credential store or per-review data directory is created by Tessera.
+The installer defaults native update notices off by adding updateCheck: false only when no choice is set. Existing explicit choices and other settings are preserved; the web toggle remains usable. AI, sharing, browser opening and native history retain their existing settings. Choose those in Plannotator. Auto-update is already opt-in in the tested release. No private home, copied credential store or per-review data directory is created by Tessera.
 
 ## Optional review behavior
 
@@ -118,11 +123,20 @@ The default build excludes the independent experimental crate. Earlier evidence 
 
 Optional [live browser checks](docs/live-acceptance.md) exercise real agent tools and the native Inbox close UI. They require explicit provider/browser setup and are not dependencies of the installed module.
 
-The optional Rex component has repeatable local install/status/uninstall commands. No public release, distribution license or universal native-tool installer has been selected. This repository is not yet a finished installation bundle. See the [native acceptance and setup review](docs/reviews/native-setup.md) for tested behavior and remaining limits.
+This public MIT-licensed development module has repeatable manual CLI setup and optional Rex install/status/uninstall commands. It has no packaged binary release; native binary installation is delegated upstream. Installation is initially verified on macOS. See the [native acceptance and setup review](docs/reviews/native-setup.md) for tested behavior and remaining limits.
 
 ## Tessera modules
 
-[Tessera Neovim](https://github.com/naqswell/tessera-nvim) is an independent editor setup. Select --browser-review plannotator there after installing this module, or keep browser review disabled. The editor passes its selected comparison to pln as a static patch. Standalone patch feedback returns to Neovim; new editor-to-agent Inbox publication is not implemented. Opening an existing agent-published native review retains that integration's delivery semantics.
+Both repositories expose sh scripts/install.sh. To install this module and connect it to the editor in one explicit setup command, run from the editor checkout:
+
+```sh
+sh scripts/install.sh --with-review /path/to/tessera-review
+# Add --with-rex to configure both selected components for Rex.
+```
+
+[The shared installation guide](docs/install-together.md) covers prerequisites, standalone commands, combined setup, repeat runs and removal. Review's own installer has no Neovim dependency and does not change editor configuration.
+
+[Tessera Neovim](https://github.com/naqswell/tessera-nvim) is an independent editor setup. Select --browser-review plannotator there after installing this module, or keep browser review disabled. The editor uses native Git-backed review for working/staged and supported HEAD comparisons, retaining the upstream Threads path. Arbitrary history remains exact static inspection with an explicit agent-unavailable warning. Connect a native agent separately; sharing a worktree does not assign a recipient.
 
 ## License and contributions
 

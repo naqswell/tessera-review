@@ -32,6 +32,8 @@ Validate an installation through native integrations on both machines, approval/
 
 ## Editor composition
 
-Tessera Neovim selects none or Plannotator independently of the harness. Its Plannotator entry point passes a static patch of the selected editor comparison through pln. Manual feedback returns to the editor, not an inferred agent. The native ReviewInbox command can open a known discussion containing an agent-published review. New editor publication with a validated agent recipient remains an explicit gap; thread membership alone does not prove that a code-review verdict reaches the desired session.
+Tessera Neovim selects none or Plannotator independently of the harness. Review opens supported comparisons as native Git-backed reviews: working (including native untracked files), staged, selected base to HEAD, and the last HEAD commit. Arbitrary history remains an exact static patch, with an explicit no-agent warning. Capture is read-only; native Git modes retain their own refresh/settings behavior.
 
-Native Inbox also supplies an independent manual-comment path: Reviews → local diff → Send to an agent. The person selects the recipient in New review; no publisher impersonation or Tessera dispatcher is needed. See [manual feedback](manual-feedback.md). The editor Inbox action opens this surface without silently transferring its selected comparison.
+The primary native path is direct diff → comments → Threads → explicit first recipient → Send / Send all. Native Inbox must already be running and the selected agent connected. It owns the thread and retained recipient; Tessera creates no recipient registry or queue. No interface changes, fork, CSS/DOM injection or replacement browser frontend are permitted. The design prototype is an archived concept, not a planned upstream UI modification.
+
+Final CLI decisions return to the launching process. A live comment handoff does not prove approval notification or deduplication when combined with final feedback. Secondary ReviewInbox opens native history. See [manual feedback](manual-feedback.md) for supported modes and measured limits.

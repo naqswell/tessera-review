@@ -1,38 +1,52 @@
-# Manually review changes and send comments to an agent
+# Review changes and send comments from the diff
 
-Use the native Inbox local-review workflow when you want to inspect changes before deciding which agent should act. An agent does not have to publish a guided review first. This is separate from standalone pln review, whose feedback returns to its waiting caller.
+The primary path uses Plannotator's existing Git-backed review and **Threads** panel. Tessera does not change the browser interface, inject controls or create a dispatcher.
 
-## User workflow
+## One-time connection
 
-1. Connect your chosen Codex or OpenCode session through its supported Plannotator integration. The Inbox must list that session for the intended project/worktree. A normal terminal or an arbitrary running CLI is not proof of a connected recipient.
-2. Open pln inbox. In Tessera Neovim, use More → General → Agent review, the desktop Git menu, or :ReviewInbox. Rex browser routing uses the configured native handler.
-3. Open Reviews → On this computer and choose the project's local changes or branch. Inspect the worktree and comparison shown. If Reviews is unavailable, enable the native Code review capability in Settings → Capabilities.
-4. Select a changed line or text, write a comment and add it. Other comments remain in the same native review surface.
-5. Press Send to an agent. The native New review dialog states Your review: N comments. Choose/verify the exact running session in To; do not rely on its default choice or a recent terminal. The native dialog also exposes starting a new agent, which is a different explicit choice.
-6. Press Start review to send. The existing session receives your comments and can process them through its supported native integration. Follow the thread to see its response, delivery state and the resulting changes. Re-review the actual resulting code before accepting it.
+Connect the chosen Codex or OpenCode session through its official native integration and start the native Inbox on the task host. Follow [native setup](native-setup.md), preserving existing configuration. Verify the exact session/project is connected. Installing `pln` or starting Neovim with `!` does not create that connection. An already running arbitrary CLI is not automatically a recipient.
 
-Opening a diff or writing an unsent comment does not itself dispatch the feedback. Starting New review with no comments may instead explicitly ask the chosen agent for a guided review; it is not an empty standalone feedback submission. Native tool semantics remain authoritative.
+## Ordinary use
 
-## What this avoids
+1. From the intended worktree, run `pln unstaged`, `pln staged` or `pln base REF`. In Tessera Neovim choose the comparison and press **Review**.
+2. Add line/file comments directly in the diff. Use untagged comments to keep them as drafts.
+3. Open the comments/agents panel and select **Threads**. On first send, type `@` in its composer and explicitly choose the intended connected session. Do not tag each line draft: a tagged comment can send immediately.
+4. Press **Send** (one comment) or **Send all N**. Follow delivery and replies in the same review. Native Plannotator retains that thread's recipient for later sends.
+5. Inspect the resulting code. Delivery or a reply does not itself certify that a correction is right. Reopen **Review** for the current changes when needed.
 
-No copied prompts, invented session IDs, worktree-to-last-agent heuristic, Tessera queue or agent launcher is needed for this native UI workflow. Neovim can be started from a normal terminal. Launching it through an agent's ! shell mode is not required and does not itself bind the editor's standalone review output.
+On a phone the native tree/navigation may open over the diff. Choose the file or close review navigation to see code; use the top comments button to reach Threads. All controls and labels are supplied by Plannotator. No general Inbox project search or New review/Start review dialog is required for this path. Inbox remains secondary history via `pln inbox` or Neovim's **Inbox** / `:ReviewInbox [THREAD_ID]`.
 
-The Neovim Plannotator button still shows its exact editor-selected working/staged/branch/history comparison as a standalone patch. It returns feedback to Neovim. The Inbox action opens the native surface where you choose the work and the recipient; it does not automatically transfer an arbitrary editor-selected commit range. This remaining distinction is explicit.
+Do not choose by last active terminal, list order or indistinguishable session labels. Use one task per worktree. If the intended session cannot be distinguished, do not send until its native identity is clear. Queued, delivered, read/replied and fixed are different states. Inspect uncertain sends before retrying; duplicate-safe recovery is not certified.
 
-## Evidence and boundaries
+## Supported editor comparisons
 
-The opt-in tests/live/manual_comments.mjs uses an isolated native Inbox and existing OpenAI subscription login. It first creates a native Inbox-owned agent session, then independently opens the local diff, clicks a changed line, adds a comment, verifies that exact existing session in To, and sends through the real browser controls. The same session must change example.txt from after to reviewed, report completion, preserve HEAD and index, and retain the comment in the native review thread. Both Codex 0.174.0 and OpenCode 2.4.6 passed this flow against Plannotator 0.29.25 on 2026-12-08 in desktop and 390 × 844 mobile-emulated Chromium. The latter also checks that the native Send to an agent button is at least 44 × 44 CSS pixels. Set TESSERA_TEST_MOBILE=1 to run that profile. The test creates no global agent integration and stops only its own fixture processes. It does not certify arbitrary CLI sessions, physical-phone gestures, restart recovery or Git enforcement.
+| Editor comparison | Native review |
+| --- | --- |
+| Working | Unstaged plus native untracked files; save buffers first |
+| Staged | Staged changes |
+| Selected base to current HEAD | Branch diff with that explicit base, excluding dirty changes |
+| Current HEAD commit alone | Last commit |
+| Arbitrary range/commit not ending at HEAD | Exact static snapshot; explicit agent-unavailable warning |
 
-The supported UI path was identified in upstream v0.29.25 [LocalReview](https://github.com/backnotprop/plannotator/blob/v0.29.25/packages/inbox/pulls/LocalReview.tsx) and its [comment handoff tests](https://github.com/backnotprop/plannotator/blob/v0.29.25/packages/inbox/compose/reviewBoxYourComments.test.tsx). This differs from publishing a sessionless agent-authored review card, whose verdict targets its own publisher.
+Static snapshot final feedback returns to Neovim (`:BrowserReviewResult`). It does not have native Git live-thread context. No range is silently replaced with current task changes. Native Git modes use the native refresh/settings behavior; they are not frozen editor patches. `pln base REF` intentionally uses native since-base (task commits plus current changes), whereas the editor's base-to-HEAD comparison preserves its committed endpoints.
 
-Run this only with explicit permission for real provider calls, outside CI and installation:
+## Decisions remain separate
+
+Live **Send / Send all** is the verified comment handoff. Ordinary final **Send Feedback**, **Approve** and **Close** also finish the waiting CLI and return its result to the launching terminal/editor. Bare Approve notification and deduplication after mixing live sending with final feedback are not certified for this direct path. Do not assume an approval reached the live recipient or resend an already delivered comment through the final dialog. Keep an agent-called waiting review when that integration's decision contract is required.
+
+## Evidence and tests
+
+The opt-in `tests/live/manual_comments.mjs` uses private native data and an explicitly created fixture agent with the existing subscription login. `TESSERA_TEST_DIRECT=1` exercises the actual ordinary Git-review browser, line draft, Threads recipient picker and Send control; it asserts the exact native session, real file correction, unchanged HEAD/index and retained thread. Reopening in a fresh review process checks that the native recipient/thread is remembered. The provider is used only on explicit opt-in, outside CI/installation.
 
 ```sh
 TESSERA_TEST_OPENAI=1 \
+TESSERA_TEST_DIRECT=1 \
 TESSERA_TEST_PLANNOTATOR=/path/to/plannotator \
 TESSERA_TEST_PLAYWRIGHT_MODULE=/path/to/playwright \
 node tests/live/manual_comments.mjs codex
-# Repeat with opencode for that harness. Uses an existing native login.
+# Repeat with opencode. TESSERA_TEST_MOBILE=1 selects 390 × 844 emulation.
 ```
 
-Fixtures default to a separate tessera-evaluation directory under the user's home. TESSERA_TEST_FIXTURE_PARENT selects another non-system location outside these repositories. Native launch refuses system temporary folders. Results and screenshots remain in the printed fixture directory; credentials are not copied into the repository. Playwright is a test dependency supplied externally, not an installed Tessera runtime component.
+The fixture prints its private results/screenshots directory; `TESSERA_TEST_FIXTURE_PARENT` selects a non-system location outside the repositories. Credentials are not copied into the repo. Playwright is externally supplied for tests, not an installed runtime component. See [the direct-flow review](reviews/2026-12-08-direct-review.md) for exact results and limits. Physical-phone use, multiple indistinguishable sessions, lost-response retry and Inbox/harness restart recovery remain separate acceptance cases.
+
+Without `TESSERA_TEST_DIRECT`, the test preserves the previously verified alternative native Inbox local-review flow: Reviews → local changes → Send to an agent → verify To → Start review. It is secondary, not the normal Tessera path. Its mobile send-target result does not certify the different Threads controls.

@@ -1,6 +1,8 @@
 # Install selected components
 
-Tessera Review composes native tools. Choose one harness and optional host integrations; do not install all agents or a background Tessera service. The default Rust build contains only diagnostics. The optional Rex installer below is a separate Python script.
+Tessera Review composes native tools. Manual review requires no harness or editor. Select one harness only for agent delivery and choose host integrations independently; do not install all agents or a background Tessera service. The default Rust build contains only diagnostics. The optional Rex installer below is a separate Python script.
+
+See [the shared module installation guide](install-together.md) for standalone and combined recipes. Both repositories expose scripts/install.sh; only the Neovim installer accepts --with-review PATH.
 
 ## Manual CLI setup
 
@@ -10,7 +12,7 @@ sh scripts/install.sh
 sh scripts/install.sh --with-rex
 ```
 
-This small setup script installs a missing Plannotator through its official v0.29.25 binary-only installer, links pln and adds ~/.local/bin to zsh PATH. Existing native installations are preserved; no per-agent hooks/plugins are installed. Keep the checkout for the command symlink. A fresh zsh terminal should resolve both plannotator and pln; an existing shell must source its startup file once. See [manual review](manual-review.md) for commands, conflicts, updating and removal. The remaining sections describe the native prerequisites and optional components in detail.
+This small setup script installs a missing Plannotator through its official v0.29.25 binary-only installer, links pln and adds ~/.local/bin to zsh PATH. With Python 3 it merges updateCheck: false only if absent in the native config, using plannotator data-dir and retaining other keys, permissions and an existing-file backup. Explicit values are preserved and the native web switch remains available. Existing native installations are preserved; no per-agent hooks/plugins are installed. Keep the checkout for the command symlink. A fresh zsh terminal should resolve both plannotator and pln; an existing shell must source its startup file once. See [manual review](manual-review.md) for commands, conflicts, updating and removal. The remaining sections describe the native prerequisites and optional components in detail.
 
 ## Prerequisites
 
@@ -18,9 +20,9 @@ This small setup script installs a missing Plannotator through its official v0.2
 | --- | --- | --- |
 | Git | Repository/worktree workflow | Available Git CLI |
 | Plannotator | Native UI and review delivery | 0.29.25 |
-| Codex **or** OpenCode | Selected agent | 0.174.0 / 2.4.6 |
+| Codex **or** OpenCode | Optional agent delivery | 0.174.0 / 2.4.6 |
 | Rex CLI and client | Optional remote browser integration | CLI 1.0.1, macOS client 1.0.0 |
-| Python 3 | Optional Rex installation and its tests | macOS system Python 3.9 |
+| Python 3 | Native JSON defaults, optional Rex helper and tests | macOS system Python 3.9 |
 | zsh | Optional automatic Rex browser environment | macOS /bin/zsh |
 | Rust/rustup | Optional diagnostic binary | Pinned rust-toolchain.toml |
 
@@ -38,7 +40,7 @@ cargo build --release --locked
 # Select opencode instead when that is the intended harness.
 ```
 
-If Plannotator is not on PATH, supply TESSERA_PLANNOTATOR or --plannotator with its local absolute path. The helper runs only version probes and is not required for ongoing review. Keeping the binary in the checkout avoids taking over an existing PATH entry.
+If Plannotator is not on PATH, supply TESSERA_PLANNOTATOR or --plannotator with its local absolute path. The helper runs only version probes and is not required for ongoing review. The standard installer links pln from this checkout; keep it in place. A non-PATH native binary can be selected explicitly without moving or overwriting it.
 
 ## Optional Rex browser installation
 
@@ -82,7 +84,7 @@ python3 scripts/rex-browser.py status
 
 Removal deletes only the exact managed block and an unchanged alias created by this installer. Pre-existing aliases, unrelated shell settings and backups remain. If either managed artifact changed, removal refuses so the user's changes can be inspected first. Already running shells/agents retain inherited BROWSER; open a new terminal after removal.
 
-Remove the optional diagnostic binary/checkout when no longer needed. Restore only the optional prompt keys you previously changed. Remove a native MCP/plugin connection only when created for this installation and selected for removal. Native review history, credentials and other tool installations remain untouched.
+Before removing Review while keeping Neovim, disable its browser integration with the editor installer --browser-review none. Remove only the pln link that points to this checkout and its marked PATH block as described in [manual review removal](manual-review.md). Keep the checkout until all owned links are removed. The optional diagnostic binary can be removed separately. Restore only the optional prompt keys you previously changed. Remove a native MCP/plugin connection only when created for this installation and selected for removal. Native review history, credentials and other tool installations remain untouched.
 
 ## Agent-assisted installation
 
@@ -90,4 +92,4 @@ Example request:
 
 > Read AGENTS.md and docs/installation.md. Set up Tessera Review for my selected harness using the existing native tools. Add the optional Rex browser integration on the host where reviews run. Preserve existing settings, run diagnostics and a disposable review test, and report which components changed and which workflow steps remain unverified. Do not install global hooks, change ACLs, create login services or install other harnesses.
 
-This is a local development module. No public release, distribution license or universal installer is claimed. The commands above provide repeatable installation/removal of the optional Rex component; native tool installation stays with their upstream distributions.
+This is a public MIT-licensed development module, without a packaged binary release. Installation is initially verified on macOS; do not infer other-platform installation support from the diagnostic CI matrix. Native binary installation stays with the official upstream installer. The default setup installs only the manual CLI; Rust diagnostics, Rex, Neovim and harness connection are independently selected.
