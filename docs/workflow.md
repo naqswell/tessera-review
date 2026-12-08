@@ -61,3 +61,7 @@ For a client viewing the task through Rex, prefer its native browser/localhost-f
 For an independent Safari window, use supported native publication and an approved available port. Ordinary review honors PLANNOTATOR_PORT and --tailscale. Inbox's pinned release instead publishes its own dynamically selected/sticky window port; do not assume the ordinary review port setting applies to it. In the tested environment that did not fit the narrow existing Safari ACL, so Inbox was tested through Rex. Do not replace native guarded Inbox publication with an unrestricted raw proxy of its complete local API.
 
 See [live acceptance](live-acceptance.md) and the [mobile/lifecycle review](reviews/mobile-and-lifecycle.md) for evidence and remaining limits. Draft recovery after a network interruption and foreground-agent resumption across Rex restart are not certified by these checks.
+
+## Independent manual comments
+
+For comments you write before choosing an agent, use [native Inbox manual feedback](manual-feedback.md): Reviews → On this computer → local diff → Send to an agent → verify To → Start review. The Codex and OpenCode same-session correction checks passed through the actual native browser controls. This person-authored workflow does not need an agent to publish the first review and does not infer a recipient from the terminal. It remains distinct from a standalone editor patch, whose output returns to Neovim.

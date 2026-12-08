@@ -33,3 +33,5 @@ Validate an installation through native integrations on both machines, approval/
 ## Editor composition
 
 Tessera Neovim selects none, Difit or Plannotator independently of the harness. Its Plannotator entry point passes a static patch of the selected editor comparison through pln. Manual feedback returns to the editor, not an inferred agent. The native ReviewInbox command can open a known discussion containing an agent-published review. New editor publication with a validated agent recipient remains an explicit gap; thread membership alone does not prove that a code-review verdict reaches the desired session.
+
+Native Inbox also supplies an independent manual-comment path: Reviews → local diff → Send to an agent. The person selects the recipient in New review; no publisher impersonation or Tessera dispatcher is needed. See [manual feedback](manual-feedback.md). The editor Inbox action opens this surface without silently transferring its selected comparison.

@@ -26,6 +26,8 @@ pln uncommitted
 
 Use a new zsh terminal after installation. See [manual worktree review](docs/manual-review.md) for existing shells, comparison modes and feedback ownership.
 
+For independently written line comments and an explicit native agent picker, use [manual feedback through Inbox](docs/manual-feedback.md). An agent need not publish the first review for this path.
+
 The default [workflow](docs/workflow.md) opens a review when a change is ready. A persistent native Inbox window inside Rex is optional; no manual page-reload loop is prescribed.
 
 ## Use native tools
