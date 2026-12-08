@@ -18,6 +18,10 @@ codex mcp add plannotator-inbox -- plannotator inbox mcp
 
 This command changes Codex MCP configuration; run it only when that connection is absent and selected for installation. Use the actual Plannotator executable path if PATH does not resolve it. Do not replace an existing entry's command, environment or custom data directory silently.
 
+Registration in the MCP configuration is not proof that an existing session is listed as a recipient. Start the native Inbox on the task host, check `/mcp` in the intended interactive Codex, then have that session call the native `read_thread` tool with the actual task worktree as project_path. This one-time handshake lets native metadata identify the real conversation. Verify that exact recipient in Threads before sending; do not supply another session's UUID or copy comments into a chat to simulate delivery. A session started from the home directory may need the explicit task project_path on that call.
+
+If the diff has no Threads tab, check native Inbox status and connected agents before adding/send feedback. Final **Send Feedback** returns to the waiting caller (Neovim for an editor launch); **Send / Send all in Threads** is the native live handoff. The existing archived feedback is retained, but starting Inbox does not automatically replay earlier local submissions.
+
 Use an interactive native Codex session with Inbox, or the Inbox's own Codex launch path. A completed `codex exec` run is not a persistent wake target. The native launch path passed an isolated idle feedback test; resumed delivery after an Inbox restart did not. Do not promise automatic recovery, substitute another UUID or send feedback twice to compensate.
 
 ## OpenCode 2
