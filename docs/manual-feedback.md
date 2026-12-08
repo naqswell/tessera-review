@@ -9,7 +9,7 @@ Connect the chosen Codex or OpenCode session through its official native integra
 ## Ordinary use
 
 1. From the intended worktree, run `pln unstaged`, `pln staged` or `pln base REF`. In Tessera Neovim choose the comparison and press **Review**.
-2. Add line/file comments directly in the diff. Use untagged comments to keep them as drafts.
+2. Add line/file comments directly in the diff. Use untagged comments to keep them as drafts. Global comments are excluded from Threads batches in the tested release; use a line/file comment for this handoff.
 3. Open the comments/agents panel and select **Threads**. On first send, type `@` in its composer and explicitly choose the intended connected session. Do not tag each line draft: a tagged comment can send immediately.
 4. Press **Send** (one comment) or **Send all N**. Follow delivery and replies in the same review. Native Plannotator retains that thread's recipient for later sends.
 5. Inspect the resulting code. Delivery or a reply does not itself certify that a correction is right. Reopen **Review** for the current changes when needed.
