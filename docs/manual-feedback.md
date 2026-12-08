@@ -4,7 +4,7 @@ The primary path uses Plannotator's existing Git-backed review and **Threads** p
 
 ## One-time connection
 
-Connect the chosen Codex or OpenCode session through its official native integration and start the native Inbox on the task host. Follow [native setup](native-setup.md), preserving existing configuration. Verify the exact session/project is connected. For an existing Codex, confirm `/mcp` and make one native `read_thread` call for this task worktree so the session appears as a recipient. Installing `pln` or starting Neovim with `!` does not create that connection. An already running arbitrary CLI is not automatically a recipient.
+Connect the chosen Codex or OpenCode session through its official native integration and start the native Inbox on the task host. Follow [native setup](native-setup.md), preserving existing configuration. Verify the exact session/project is connected. For each new Codex conversation, make one genuine native `read_thread` call for this task worktree so the session appears as a recipient. For a session already open when MCP was installed, confirm `/mcp` and reopen the same conversation if its model-side tool catalog lacks the server. Automatic registration at every CLI startup is not configured. Installing `pln` or starting Neovim with `!` does not create that connection. An already running arbitrary CLI is not automatically a recipient.
 
 ## Ordinary use
 
