@@ -1,6 +1,6 @@
 # Install selected components
 
-Tessera Review composes native tools. Manual review requires no harness or editor. Select one harness only for agent delivery and choose host integrations independently; do not install all agents or a background Tessera service. The default Rust build contains only diagnostics. The optional Rex installer below is a separate Python script.
+Tessera Review composes native tools. Manual review requires no harness or editor. Select one harness only for agent delivery and choose host integrations independently; do not install all agents or a background Tessera service. The Rust binary handles foreground feedback and read-only diagnostics. The optional Rex installer below is a separate Python script.
 
 See [the shared module installation guide](install-together.md) for standalone and combined recipes. Both repositories expose scripts/install.sh; only the Neovim installer accepts --with-review PATH.
 
@@ -12,7 +12,7 @@ sh scripts/install.sh
 sh scripts/install.sh --with-rex
 ```
 
-This small setup script installs a missing Plannotator through its official v0.29.25 binary-only installer, links pln and adds ~/.local/bin to zsh PATH. With Python 3 it merges updateCheck: false only if absent in the native config, using plannotator data-dir and retaining other keys, permissions and an existing-file backup. Explicit values are preserved and the native web switch remains available. Existing native installations are preserved; no per-agent hooks/plugins are installed. Keep the checkout for the command symlink. A fresh zsh terminal should resolve both plannotator and pln; an existing shell must source its startup file once. See [manual review](manual-review.md) for commands, conflicts, updating and removal. The remaining sections describe the native prerequisites and optional components in detail.
+This small setup script installs a missing Plannotator through its official v0.29.25 binary-only installer, builds and links tessera-review, links pln and adds ~/.local/bin to zsh PATH. With Python 3 it merges updateCheck: false only if absent in the native config, using plannotator data-dir and retaining other keys, permissions and an existing-file backup. Explicit values are preserved and the native web switch remains available. Existing native installations are preserved; no per-agent hooks/plugins are installed. Keep the checkout for the command symlink. A fresh zsh terminal should resolve both plannotator and pln; an existing shell must source its startup file once. See [manual review](manual-review.md) for commands, conflicts, updating and removal. For selected agent delivery, connect the native harness and run pln agent in the task worktree (or choose it on first Review in Neovim). Rust runs the foreground final-feedback adapter; it adds no service or agent launcher. Source installation requires Rust/rustup, or an explicitly selected compatible TESSERA_REVIEW_RUNTIME executable. The remaining sections describe prerequisites and optional components.
 
 ## Prerequisites
 
@@ -24,7 +24,7 @@ This small setup script installs a missing Plannotator through its official v0.2
 | Rex CLI and client | Optional remote browser integration | CLI 1.0.1, macOS client 1.0.0 |
 | Python 3 | Native JSON defaults, optional Rex helper and tests | macOS system Python 3.9 |
 | zsh | Optional automatic Rex browser environment | macOS /bin/zsh |
-| Rust/rustup | Optional diagnostic binary | Pinned rust-toolchain.toml |
+| Rust/rustup | Native feedback runtime and diagnostics | Pinned rust-toolchain.toml |
 
 The setup script delegates missing native installation to the official pinned binary-only installer. For manual binary installation, use the [official tagged release](https://github.com/backnotprop/plannotator/releases/tag/v0.29.25), select the OS/architecture and check its digest. Existing installations take precedence; an unknown version is a reason to validate compatibility, not permission to overwrite or downgrade it. This module does not perform provider login. Keep credentials in the selected harness's native store.
 
@@ -92,4 +92,4 @@ Example request:
 
 > Read AGENTS.md and docs/installation.md. Set up Tessera Review for my selected harness using the existing native tools. Add the optional Rex browser integration on the host where reviews run. Preserve existing settings, run diagnostics and a disposable review test, and report which components changed and which workflow steps remain unverified. Do not install global hooks, change ACLs, create login services or install other harnesses.
 
-This is a public MIT-licensed development module, without a packaged binary release. Installation is initially verified on macOS; do not infer other-platform installation support from the diagnostic CI matrix. Native binary installation stays with the official upstream installer. The default setup installs only the manual CLI; Rust diagnostics, Rex, Neovim and harness connection are independently selected.
+This is a public MIT-licensed development module, without a packaged binary release. Installation is initially verified on macOS; do not infer other-platform installation support from the diagnostic CI matrix. Native binary installation stays with the official upstream installer. The default setup builds the native runtime and installs the manual CLI; Rex, Neovim and harness connection are independently selected.

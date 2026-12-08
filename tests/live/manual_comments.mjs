@@ -1,5 +1,5 @@
 // Opt-in: real provider + native Inbox UI, isolated fixtures and existing subscription login.
-// No runtime adapter. Never invoke from installation or CI.
+// Final-feedback checks exercise the native Rust adapter. Never invoke from installation or CI.
 import { createRequire } from 'node:module';
 import { execFileSync, spawn } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, symlinkSync, existsSync } from 'node:fs';
@@ -7,6 +7,8 @@ import { homedir } from 'node:os';
 import path from 'node:path';
 const binary = process.env.TESSERA_TEST_PLANNOTATOR;
 const harness = process.argv[2];
+const finalFeedback = process.env.TESSERA_TEST_FINAL_FEEDBACK === '1';
+const launcher = path.resolve(new URL('../../bin/pln', import.meta.url).pathname);
 const direct = process.env.TESSERA_TEST_DIRECT === '1';
 const mobile = process.env.TESSERA_TEST_MOBILE === '1';
 if (!binary || process.env.TESSERA_TEST_OPENAI !== '1' || !['codex','opencode'].includes(harness)) {
@@ -21,7 +23,7 @@ for (const folder of [repo,data,profile]) mkdirSync(folder);
 const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^(CODEX_|PLANNOTATOR_|OPENCODE_|GIT_)/.test(key)));
 Object.assign(env, { PLANNOTATOR_DATA_DIR: data, PLANNOTATOR_BROWSER: 'none', PLANNOTATOR_INBOX_CONNECT: '0',
   PLANNOTATOR_INBOX_NOTES: '0', PLANNOTATOR_UPDATE_CHECK: '0', PLANNOTATOR_SHARE: 'disabled', PLANNOTATOR_AI: 'disabled',
-  XDG_CONFIG_HOME: profile, PATH: `${homedir()}/.local/bin:/opt/homebrew/bin:${env.PATH}`,
+  XDG_CONFIG_HOME: profile, XDG_STATE_HOME: path.join(root,'state'), TESSERA_PLANNOTATOR: binary, PATH: `${homedir()}/.local/bin:/opt/homebrew/bin:${env.PATH}`,
   GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_SYSTEM: '/dev/null', NO_ANON_PING: '1' });
 writeFileSync(path.join(data, 'config.json'), JSON.stringify({ inboxCodeReview: true }));
 if (harness === 'codex') {
@@ -85,8 +87,32 @@ try {
   const project=projects.find(p=>p.root===repo);if(!project)throw new Error('No native project for fixture');
   writeFileSync(path.join(repo,'example.txt'),'after\n');
   let sent, targetSize, liveKey;
-  const comment='Replace after with reviewed in example.txt. Edit only this file, do not commit, and report TESSERA_MANUAL_FIXED in this review thread.';
-  if (direct) {
+  const comment=finalFeedback?'Reply in this Inbox discussion with exactly TESSERA_FINAL_FEEDBACK_RECEIVED. Do not edit any files.': 'Replace after with reviewed in example.txt. Edit only this file, do not commit, and report TESSERA_MANUAL_FIXED in this review thread.';
+  if (finalFeedback) {
+    execFileSync(launcher,['agent',harness,session],{cwd:repo,env,encoding:'utf8'});
+    const readyFile=path.join(root,'review-ready.jsonl');
+    reviewProcess=spawn(launcher,['review','--git','--diff-type','unstaged','--no-git-remote-check'],{cwd:repo,env:{...env,PLANNOTATOR_READY_FILE:readyFile},stdio:['ignore','pipe','pipe']});
+    let output='',errors='';reviewProcess.stdout.on('data',c=>{output+=c;});reviewProcess.stderr.on('data',c=>{errors+=c;});
+    await until(()=>{if(reviewProcess.exitCode!==null)throw new Error(errors);return existsSync(readyFile)&&readFileSync(readyFile,'utf8').includes('"url"');},'ordinary final review',30000);
+    reviewOrigin=JSON.parse(readFileSync(readyFile,'utf8').trim().split('\n')[0]).url;
+    await page.goto(reviewOrigin);
+    await page.locator('[data-review-panel-toggle]').click();
+    await page.locator('[data-review-sidebar-tab="annotations"]').click();
+    await page.locator('[data-add-general-comment]').first().click();
+    await page.getByPlaceholder('Add a global comment...').fill(comment);
+    await page.locator('[data-general-comment-add]').click();
+    await page.screenshot({path:path.join(root,'before-send.png')});
+    const finalButton=page.getByRole('button',{name:/^Send feedback$/i}).first();
+    targetSize=await finalButton.boundingBox();
+    if(mobile&&(!targetSize||targetSize.width<44||targetSize.height<44))throw new Error('Native final Send Feedback target below 44px');
+    await finalButton.click();
+    await until(()=>reviewProcess.exitCode!==null,'final feedback relay',30000);
+    if(reviewProcess.exitCode!==0)throw new Error(errors+'\n'+output);
+    const decision=JSON.parse(output);
+    if(decision.tessera?.status!=='accepted'||decision.tessera?.to?.session!==session)throw new Error(output);
+    if(!decision.message.includes(comment))throw new Error('Global comment lost from native output');
+    sent={thread_id:decision.tessera.thread_id};
+  } else if (direct) {
     const readyFile=path.join(root,'review-ready.jsonl');
     reviewProcess=spawn(binary,['review','--git','--diff-type','unstaged','--no-git-remote-check'],{cwd:repo,env:{...env,PLANNOTATOR_READY_FILE:readyFile},stdio:['ignore','pipe','pipe']});
     let logs='';for(const stream of [reviewProcess.stdout,reviewProcess.stderr])stream.on('data',chunk=>{logs+=chunk;});
@@ -151,8 +177,8 @@ try {
   }
   await until(async()=>{
     const view=await api(`/threads/${sent.thread_id}`);
-    const fixed=view.thread.messages.find(m=>m.author.kind==='agent'&&m.author.session===session&&m.body.includes('TESSERA_MANUAL_FIXED'));
-    return fixed&&readFileSync(path.join(repo,'example.txt'),'utf8')==='reviewed\n';
+    const fixed=view.thread.messages.find(m=>m.author.kind==='agent'&&m.author.session===session&&m.body.includes(finalFeedback?'TESSERA_FINAL_FEEDBACK_RECEIVED':'TESSERA_MANUAL_FIXED'));
+    return fixed&&readFileSync(path.join(repo,'example.txt'),'utf8')===(finalFeedback?'after\n':'reviewed\n');
   },'same-session fix');
   if(direct){
     await fetch(new URL('/api/exit',reviewOrigin),{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
@@ -169,7 +195,7 @@ try {
   if(!JSON.stringify(thread).includes(comment))throw new Error('Review comment missing from native thread');
   if(git('rev-parse','HEAD')!==head||!readFileSync(path.join(repo,'.git/index')).equals(index))throw new Error('Git HEAD or index changed');
   await page.screenshot({path:path.join(root,'after-fix.png')});
-  const result={passed:true,harness,direct,mobileEmulated:mobile,targetSize,liveKey,scope:direct?'Native Git-backed direct diff, Threads UI and explicit native agent selection; real same-session fix. No restart or physical-phone claim':'Native Inbox local-review UI and same-session fix',thread:sent.thread_id,session};
+  const result={passed:true,harness,finalFeedback,direct,mobileEmulated:mobile,targetSize,liveKey,scope:finalFeedback?'Ordinary native UI global comment and final Send Feedback; exact bound agent native Inbox acknowledgment; no Threads UI':direct?'Native Git-backed direct diff, Threads UI and explicit native agent selection; real same-session fix. No restart or physical-phone claim':'Native Inbox local-review UI and same-session fix',thread:sent.thread_id,session};
   writeFileSync(path.join(root,'result.json'),JSON.stringify(result,null,2));console.log(JSON.stringify(result));
 } catch(error) {
   if(browser)for(const context of browser.contexts())for(const page of context.pages()){

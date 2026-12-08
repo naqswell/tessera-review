@@ -1,3 +1,5 @@
+Superseded: the primary path is ordinary Send Feedback, including global comments. See [the corrected implementation](../reviews/2026-12-08-final-feedback.md). This document records the earlier rejected Threads-first proposal.
+
 # Core review flow
 
 Design decision, 2026-12-08. Subsequent user decision: the Plannotator interface will not be modified. The HTML prototype is reference-only; its unified browser layout is not an implementation plan. Use native Threads and limit UI work to Tessera-owned controls. This document separates the native behavior inspected in Plannotator v0.29.25 from the proposed Tessera experience. It is not an implementation or delivery certificate.

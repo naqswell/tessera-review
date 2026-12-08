@@ -3,19 +3,23 @@ name = "tessera-review"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.100"
-description = "Compatibility checks for a native Plannotator review setup"
+description = "Native Plannotator feedback integration and compatibility checks"
 publish = false
 license = "MIT"
 
 [dependencies]
+anyhow = "1.0.105"
 clap = { version = "4", features = ["derive", "env"] }
+reqwest = { version = "0.13.5", default-features = false, features = ["json"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+sha2 = "0.11.3"
+tempfile = "3"
 tokio = { version = "1", features = ["rt", "macros", "process", "time"] }
+uuid = { version = "1.29.3", features = ["v4"] }
 
 [dev-dependencies]
 assert_cmd = "2"
-tempfile = "3"
 
 [profile.release]
 lto = "thin"

@@ -24,7 +24,7 @@ class ManualInstall(unittest.TestCase):
         self.original = b"# Keep user settings\nexport PERSONAL=kept\n"
         self.shell.write_bytes(self.original)
         self.env = {**os.environ, "HOME": str(self.home), "ZDOTDIR": str(self.shell_dir),
-                    "PATH": "/usr/bin:/bin"}
+                    "PATH": "/usr/bin:/bin", "TESSERA_REVIEW_RUNTIME": str(ROOT / "target/debug/tessera-review")}
 
     def run_install(self, *args):
         return subprocess.run(["/bin/sh", str(ROOT / "scripts/install.sh"), *args],

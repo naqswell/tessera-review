@@ -5,7 +5,7 @@ use tessera_review::{Harness, Tools};
 #[derive(Parser)]
 #[command(
     version,
-    about = "Check a native Plannotator setup without managing it"
+    about = "Integrate native Plannotator feedback and inspect tool compatibility"
 )]
 struct Cli {
     #[command(subcommand)]
@@ -14,6 +14,11 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Command {
+    #[command(hide = true, disable_help_flag = true)]
+    NativeFeedback {
+        #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
+        args: Vec<std::ffi::OsString>,
+    },
     /// Probe versions only; do not start services or change configuration
     Doctor {
         /// Probe only this harness; omit to inspect Git and Plannotator alone
@@ -34,6 +39,10 @@ enum Command {
 
 #[tokio::main(flavor = "current_thread")]
 async fn main() -> Result<std::process::ExitCode, serde_json::Error> {
+    let command = Cli::parse().command;
+    if let Command::NativeFeedback { args } = command {
+        return Ok(tessera_review::feedback::entry(args).await);
+    }
     let Command::Doctor {
         harness,
         git,
@@ -41,7 +50,10 @@ async fn main() -> Result<std::process::ExitCode, serde_json::Error> {
         codex,
         opencode,
         json,
-    } = Cli::parse().command;
+    } = command
+    else {
+        unreachable!()
+    };
     let report = tessera_review::doctor(
         &Tools {
             git,

@@ -14,6 +14,19 @@ fi
 setup_root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 setup_bin="$HOME/.local/bin"
 setup_shell="${ZDOTDIR:-$HOME}/.zshenv"
+setup_runtime=${TESSERA_REVIEW_RUNTIME-}
+setup_cargo=''
+if [ -z "$setup_runtime" ]; then
+    setup_cargo=$(command -v cargo || true)
+    if [ -z "$setup_cargo" ] && [ -x "$HOME/.cargo/bin/cargo" ]; then setup_cargo="$HOME/.cargo/bin/cargo"; fi
+    [ -n "$setup_cargo" ] || { printf '%s\n' 'Install Rust with rustup before building Tessera Review, or select TESSERA_REVIEW_RUNTIME explicitly.' >&2; exit 1; }
+    setup_runtime="$setup_root/target/release/tessera-review"
+else
+    [ -x "$setup_runtime" ] || { printf '%s\n' 'TESSERA_REVIEW_RUNTIME must name an executable native runtime.' >&2; exit 1; }
+fi
+if { [ -e "$setup_bin/tessera-review" ] || [ -L "$setup_bin/tessera-review" ]; } && ! [ "$setup_bin/tessera-review" -ef "$setup_runtime" ]; then
+    printf '%s\n' 'A different tessera-review already exists; nothing overwritten.' >&2; exit 1
+fi
 if [ -L "$setup_shell" ]; then
     printf '%s\n' 'Shell file is managed by a symlink. Add the documented PATH block to its source first.' >&2
     exit 1
@@ -34,6 +47,12 @@ fi
 if [ -e "$setup_bin/plannotator" ] && ! [ -x "$setup_bin/plannotator" ]; then
     printf '%s\n' 'Existing Plannotator target is not executable; nothing overwritten.' >&2; exit 1
 fi
+if [ -n "$setup_cargo" ]; then
+    (cd "$setup_root" && "$setup_cargo" build --release --locked)
+fi
+"$setup_runtime" native-feedback --probe | python3 -c 'import json,sys; v=json.load(sys.stdin); sys.exit(0 if v == {"protocol":"tessera-final-feedback","version":1} else 1)' || {
+    printf '%s\n' 'The runtime does not support this final-feedback protocol; nothing installed.' >&2; exit 1;
+}
 if ! command -v plannotator >/dev/null 2>&1 && ! [ -x "$setup_bin/plannotator" ]; then
     setup_tmp=$(mktemp -t tessera-plannotator.XXXXXX)
     trap 'rm -f "$setup_tmp"' 0
@@ -41,6 +60,7 @@ if ! command -v plannotator >/dev/null 2>&1 && ! [ -x "$setup_bin/plannotator" ]
     bash "$setup_tmp" --version v0.29.25 --minimal --non-interactive
 fi
 mkdir -p "$setup_bin" "$(dirname -- "$setup_shell")"
+if ! [ -e "$setup_bin/tessera-review" ]; then ln -s "$setup_runtime" "$setup_bin/tessera-review"; fi
 if ! [ -e "$setup_bin/pln" ]; then ln -s "$setup_root/bin/pln" "$setup_bin/pln"; fi
 if ! [ -f "$setup_shell" ] || ! grep -Fq '# Tessera Review: user commands' "$setup_shell"; then
     if [ -f "$setup_shell" ] && ! [ -e "$setup_shell.tessera-review.bak" ] && ! [ -L "$setup_shell.tessera-review.bak" ]; then

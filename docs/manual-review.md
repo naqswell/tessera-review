@@ -25,7 +25,7 @@ pln review ./staged          # Directory named like a shortcut
 plannotator review --git     # Unwrapped upstream CLI
 ```
 
-The command waits while the browser review is open. Native approval, feedback or close returns to this caller. A manual invocation does not select an agent or send comments into an arbitrary active Codex/OpenCode chat. Use the selected official integration or an already associated native Inbox discussion for agent delivery.
+The command waits while the native browser review is open. Run pln agent once in this worktree to choose a connected session; ordinary Send Feedback then forwards global/file/line feedback to it through native Inbox. Approve notifies that recipient; Dismiss and empty feedback send nothing. Without an assignment the result remains local. No active-chat inference occurs. See [final feedback delivery](manual-feedback.md) for explicit assignment, receipts and retry.
 
 In Rex, the installed browser handler opens on the client displaying the terminal. Keep native browser overrides if present. Other native settings, including data/history and comparison defaults, remain unchanged. --no-git-remote-check is an explicit option when a local review should not query the remote; it does not prevent an intentional Fetch in the UI.
 
@@ -36,7 +36,7 @@ sh scripts/install.sh              # Native binary if missing, PATH, pln
 sh scripts/install.sh --with-rex   # Also select the existing Rex browser setup
 ```
 
-The installer delegates a missing dependency to the official pinned Plannotator installer in binary-only mode. It links bin/pln into ~/.local/bin and adds a small idempotent PATH block to the zsh startup file. No custom package/update manager, daemon or agent integration is installed.
+The installer delegates a missing dependency to the official pinned Plannotator installer in binary-only mode. It builds the Rust runtime and links tessera-review and bin/pln into ~/.local/bin and adds a small idempotent PATH block to the zsh startup file. No custom package/update manager, daemon or agent integration is installed.
 
 Open a new zsh terminal after installation. In an already open shell, load the startup file once:
 
@@ -47,7 +47,7 @@ pln --help
 
 Keep this checkout in place because pln is a symlink to its small script. Existing conflicting commands or a symlink-managed startup file are refused rather than overwritten. The installer preserves existing native Plannotator instead of silently upgrading/downgrading it. Check the tested version with the optional doctor before relying on an untested release.
 
-To remove the short command, remove only the pln symlink that points to this checkout, and remove the marked Tessera Review user-commands PATH block if no longer needed. Preserve other startup settings and native history. Native Plannotator is a separate dependency; removing this entry point does not uninstall it.
+To remove the short command, remove only the pln and tessera-review symlinks that point to this checkout, and remove the marked Tessera Review user-commands PATH block if no longer needed. Preserve other startup settings and native history. Native Plannotator is a separate dependency; removing this entry point does not uninstall it. pln agent --clear removes only the current worktree assignment. Bindings and feedback receipts under XDG_STATE_HOME/tessera/review remain unless the user explicitly selects their removal; native history and credentials remain separate.
 
 ## Verification
 

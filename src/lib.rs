@@ -1,4 +1,5 @@
-//! Read-only compatibility checks. Native tools own setup, sessions and reviews.
+//! Native Plannotator interoperability and read-only compatibility checks.
+pub mod feedback;
 use clap::ValueEnum;
 use serde::Serialize;
 use std::{path::PathBuf, process::Stdio, time::Duration};

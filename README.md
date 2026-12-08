@@ -2,7 +2,7 @@
 
 A small integration module for a native [Plannotator](https://github.com/backnotprop/plannotator) setup with Codex or OpenCode.
 
-**Status: simplified development module.** Plannotator owns the UI, review history, threads and native feedback delivery. The selected harness owns its agent sessions. Tessera provides a read-only compatibility check, an optional English prompt preset, an opt-in Rex browser setup script and installation instructions. There is no Tessera task database, agent launcher, callback server, feedback dispatcher or background service in the active module.
+**Status: simplified development module.** Plannotator owns the UI, review history, threads and native feedback delivery. The selected harness owns its agent sessions. Tessera provides a read-only compatibility check, an optional English prompt preset, an opt-in Rex browser setup script and installation instructions. There is no Tessera task database, agent launcher, callback server, delivery queue or background service. A small final-feedback adapter hands the ordinary CLI result to the exact native Inbox session assigned to the worktree.
 
 Start with [installation and removal](docs/installation.md). Manual review works without an agent or Neovim; connect a selected harness only when agent feedback is needed. For the editor combination, see [install together or separately](docs/install-together.md).
 
@@ -29,9 +29,9 @@ pln --help
 pln uncommitted         # From the intended worktree
 ```
 
-Python 3 is required for preserving native JSON settings. Neovim, Rex, Rust and agent authentication are not required for this standalone review setup. With Rex selected, its existing CLI is also required. See [manual worktree review](docs/manual-review.md) for existing shells, comparison modes and feedback ownership.
+Python 3 is required for preserving native JSON settings. Rust/rustup builds the native Tessera runtime during source installation. Neovim, Rex and agent authentication are not required. With Rex selected, its existing CLI is also required. See [manual worktree review](docs/manual-review.md) for existing shells, comparison modes and feedback ownership.
 
-For line comments, use [Threads directly in the diff](docs/manual-feedback.md), choose the exact connected agent once and send. General Inbox navigation is secondary. No Plannotator interface modifications are planned.
+Use [ordinary review and Send Feedback](docs/manual-feedback.md). Choose a connected recipient once with pln agent (or Review in Neovim), then the normal native button delivers global, file and line comments. Plannotator UI is unchanged; no Threads navigation is required.
 
 The default [workflow](docs/workflow.md) opens a review when a change is ready. A persistent native Inbox window inside Rex is optional; no manual page-reload loop is prescribed.
 
@@ -51,7 +51,7 @@ Rex and Neovim should call native commands rather than own a second review lifec
 
 ## Check compatibility
 
-Install Rust through [rustup](https://rustup.rs/) to build the optional diagnostic helper:
+The installed Rust runtime also provides read-only diagnostics:
 
 ```sh
 cargo build --release --locked
@@ -79,7 +79,7 @@ TESSERA_PLANNOTATOR=/absolute/path/to/plannotator \
 
 ## Connect only the selected harness
 
-Harness connection instructions are in [native setup](docs/native-setup.md). Use supported upstream installers and integrations; preserve existing settings and inspect changes before applying them. The diagnostic command never installs anything. The optional Rex setup runs only when explicitly selected. The diagnostic binary is not required to keep using Plannotator.
+Harness connection instructions are in [native setup](docs/native-setup.md). Use supported upstream installers and integrations; preserve existing settings and inspect changes before applying them. The diagnostic command never installs anything. The optional Rex setup runs only when explicitly selected. Unwrapped Plannotator remains independently usable without Tessera.
 
 The installer defaults native update notices off by adding updateCheck: false only when no choice is set. Existing explicit choices and other settings are preserved; the web toggle remains usable. AI, sharing, browser opening and native history retain their existing settings. Choose those in Plannotator. Auto-update is already opt-in in the tested release. No private home, copied credential store or per-review data directory is created by Tessera.
 
@@ -136,7 +136,7 @@ sh scripts/install.sh --with-review /path/to/tessera-review
 
 [The shared installation guide](docs/install-together.md) covers prerequisites, standalone commands, combined setup, repeat runs and removal. Review's own installer has no Neovim dependency and does not change editor configuration.
 
-[Tessera Neovim](https://github.com/naqswell/tessera-nvim) is an independent editor setup. Select --browser-review plannotator there after installing this module, or keep browser review disabled. The editor uses native Git-backed review for working/staged and supported HEAD comparisons, retaining the upstream Threads path. Arbitrary history remains exact static inspection with an explicit agent-unavailable warning. Connect a native agent separately; sharing a worktree does not assign a recipient.
+[Tessera Neovim](https://github.com/naqswell/tessera-nvim) is an independent editor setup. Select --browser-review plannotator there after installing this module, or keep browser review disabled. The editor preserves its selected Git comparison or exact static history patch. Its first Review offers an explicit connected-agent choice; :ReviewAgent changes or clears it. Final Send Feedback reaches that worktree recipient through native Inbox, including global comments. Connect a native agent separately; sharing a worktree does not assign one.
 
 ## License and contributions
 

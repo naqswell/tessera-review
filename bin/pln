@@ -16,6 +16,9 @@ Commands:
   last             Last commit
   base REF         Task commits and current changes since the base
   inbox            Open the optional native Inbox
+  agent            Choose a connected feedback recipient for this worktree
+  agent --clear    Remove this worktree's recipient (local inspection)
+  send RECEIPT     Retry an unconfirmed receipt with the same native send key
   review           Pass arguments directly to native review
 
 Options:
@@ -35,20 +38,30 @@ Bare pln leaves comparison selection to native Plannotator.
 
 Other options pass through to native review. Use "pln review ./staged" for a
 directory named like a short command. TESSERA_PLANNOTATOR overrides the binary.
-Use Threads in the diff to select a connected native agent and send comments.
-The native Inbox must be running. Final CLI decisions return to this terminal;
-no agent is selected automatically.
+Run pln agent once per worktree to assign an exact connected native session.
+Then the ordinary Send Feedback button delivers line, file and global comments.
+Without an assignment, review remains local. Native Inbox owns agent delivery.
 EOF
 }
 
 native=${TESSERA_PLANNOTATOR:-plannotator}
+runtime() {
+    command=${TESSERA_REVIEW_RUNTIME:-tessera-review}
+    if ! command -v "$command" >/dev/null 2>&1; then
+        printf '%s\n' 'Tessera Review runtime is missing. Run sh scripts/install.sh from its checkout.' >&2
+        exit 1
+    fi
+    exec "$command" native-feedback "$native" "$@"
+}
+review() { runtime review "$@"; }
 case ${1-} in
     -h|--help|help) help; exit 0 ;;
     -V|--version) shift; exec "$native" --version "$@" ;;
-    inbox|review) command=$1; shift; exec "$native" "$command" "$@" ;;
+    inbox|agent|send) command=$1; shift; runtime "$command" "$@" ;;
+    review) shift; review "$@" ;;
     uncommitted|staged|unstaged)
-        mode=$1; shift; exec "$native" review --diff-type "$mode" "$@" ;;
-    last) shift; exec "$native" review --diff-type last-commit "$@" ;;
+        mode=$1; shift; review --diff-type "$mode" "$@" ;;
+    last) shift; review --diff-type last-commit "$@" ;;
     base)
         shift
         case ${1-} in
@@ -56,7 +69,7 @@ case ${1-} in
             ''|-*) printf '%s\n' 'Usage: pln base REF [review options]' >&2; exit 2 ;;
         esac
         base=$1; shift
-        exec "$native" review --base "$base" --diff-type since-base "$@"
+        review --base "$base" --diff-type since-base "$@"
         ;;
-    *) exec "$native" review "$@" ;;
+    *) review "$@" ;;
 esac

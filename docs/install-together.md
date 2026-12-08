@@ -7,11 +7,11 @@ The supported installation target is macOS with zsh. Keep each checkout in a per
 | Choice | Command from that checkout | Requirements |
 | --- | --- | --- |
 | Editor only | sh scripts/install.sh | Homebrew, Xcode Command Line Tools and internet access |
-| Manual browser review only | sh scripts/install.sh in tessera-review | Python 3, Git for repository diffs; existing Plannotator, or curl/bash for its official binary installer; no Neovim or Rust required |
+| Manual browser review only | sh scripts/install.sh in tessera-review | Rust/rustup for the native runtime build, Python 3 for setup, Git for repository diffs; existing Plannotator, or curl/bash for its official binary installer; no Neovim required |
 | Both modules | sh scripts/install.sh --with-review /path/to/tessera-review in tessera-nvim | Both checkouts and the editor prerequisites |
 | Rex integration | Add --with-rex to the selected installation | Rex app/CLI; Python 3 for the review settings/browser helpers |
 
-A manual review needs no agent login. Select Codex or OpenCode and its official Plannotator integration only if you want comments delivered to an agent. This is a separate connection step, not a dependency of installing the editor or viewing a diff. Rust is needed only to build the optional Review doctor.
+A manual review needs no agent login. Select Codex or OpenCode and its official Plannotator integration only if you want comments delivered to an agent. This is a separate connection step, not a dependency of installing the editor or viewing a diff. Review source installation builds the Rust runtime; editor-only installation does not require Rust. A compatible existing executable can be selected explicitly with TESSERA_REVIEW_RUNTIME.
 
 ## Install separately
 
@@ -73,7 +73,7 @@ Run only the checks for installed components. Help/version and the editor's buil
 | Component | Owned installation artifacts |
 | --- | --- |
 | Neovim | Stow links in XDG_CONFIG_HOME/nvim, optional XDG_CONFIG_HOME/rex, and XDG_CONFIG_HOME/tessera/nvim-review; conflicting configurations receive backups |
-| Review | The pln link in ~/.local/bin and a marked PATH block in ZDOTDIR/.zshenv (or ~/.zshenv); a missing native binary is installed upstream; absent updateCheck defaults to false in native config.json |
+| Review | The pln and tessera-review links in ~/.local/bin and a marked PATH block in ZDOTDIR/.zshenv (or ~/.zshenv); a missing native binary is installed upstream; absent updateCheck defaults to false in native config.json |
 | Review with Rex | Its marked Rex browser block and an unchanged rex-open alias only if this installer created it |
 
 Review does not own the editor settings, and the editor does not own the Review command, native history or credentials. Keep both checkouts while their links are used. Updating a checkout does not update a sibling; update explicitly and rerun the selected command. Preserve existing work before updating either repository.
