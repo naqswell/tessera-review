@@ -7,6 +7,7 @@ import { homedir } from 'node:os';
 import path from 'node:path';
 const binary = process.env.TESSERA_TEST_PLANNOTATOR;
 const harness = process.argv[2];
+const mobile = process.env.TESSERA_TEST_MOBILE === '1';
 if (!binary || process.env.TESSERA_TEST_OPENAI !== '1' || !['codex','opencode'].includes(harness)) {
   throw new Error('Set TESSERA_TEST_OPENAI=1, TESSERA_TEST_PLANNOTATOR and TESSERA_TEST_PLAYWRIGHT_MODULE; pass codex or opencode');
 }
@@ -57,7 +58,7 @@ try {
   origin=`http://127.0.0.1:${JSON.parse(native('inbox','status','--json')).port}`;
   serverSession=(await api('/threads')).serverSession;
   browser=await chromium.launch({headless:true});
-  const page=await browser.newPage({viewport:{width:1440,height:1000}});
+  const page=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1440,height:1000},isMobile:mobile,hasTouch:mobile});
   await page.goto(origin);
   let model;
   if(harness==='opencode') {
@@ -91,7 +92,9 @@ try {
   const comment='Replace after with reviewed in example.txt. Edit only this file, do not commit, and report TESSERA_MANUAL_FIXED in this review thread.';
   await page.getByPlaceholder('Leave feedback...').fill(comment);
   await page.getByRole('button',{name:'Add Comment',exact:true}).click();
-  await pane.getByRole('button',{name:'Send to an agent',exact:true}).click();
+  const sendButton=pane.getByRole('button',{name:'Send to an agent',exact:true});
+  if(mobile){const box=await sendButton.boundingBox();if(!box||box.width<44||box.height<44)throw new Error('Native mobile Send target is too small');}
+  await sendButton.click();
   await page.locator('[data-review-yours]').waitFor({state:'visible'});
   const recipient=page.locator('[data-compose-to]').first();
   const selected=await recipient.getAttribute('data-compose-to');
@@ -113,7 +116,7 @@ try {
   if(!JSON.stringify(thread).includes(comment))throw new Error('Review comment missing from native thread');
   if(git('rev-parse','HEAD')!==head||!readFileSync(path.join(repo,'.git/index')).equals(index))throw new Error('Git HEAD or index changed');
   await page.screenshot({path:path.join(root,'after-fix.png')});
-  const result={passed:true,harness,scope:'Native Inbox local-review UI line comment, explicit existing recipient, real same-session file fix; no Neovim snapshot delivery, restart, or physical-phone claim',thread:sent.thread_id,session};
+  const result={passed:true,harness,mobileEmulated:mobile,scope:'Native Inbox local-review UI line comment, explicit existing recipient, real same-session file fix; no Neovim snapshot delivery, restart, or physical-phone claim',thread:sent.thread_id,session};
   writeFileSync(path.join(root,'result.json'),JSON.stringify(result,null,2));console.log(JSON.stringify(result));
 } catch(error) {
   if(browser)for(const context of browser.contexts())for(const page of context.pages()){

@@ -13,7 +13,7 @@ pln base REF       # Task commits plus current changes since an existing REF
 pln inbox          # Optional native Inbox window
 ```
 
-REF is a placeholder for the task's actual existing base branch, tag or commit; do not type REF literally. No main/master/develop branch name is assumed. Bare pln delegates comparison selection to native default/saved settings. Unlike Neovim's Difit action, an independent shell command has no selected editor comparison to inherit. The repository default branch need not be the task's base; Tessera does not guess or persist that task binding. --base applies only to base-relative comparisons; it must not be combined with uncommitted/staged/unstaged/last-commit. The base shortcut supplies both --base and --diff-type since-base correctly.
+REF is a placeholder for the task's actual existing base branch, tag or commit; do not type REF literally. No main/master/develop branch name is assumed. Bare pln delegates comparison selection to native default/saved settings. Unlike Neovim's browser-review action, an independent shell command has no selected editor comparison to inherit. The repository default branch need not be the task's base; Tessera does not guess or persist that task binding. --base applies only to base-relative comparisons; it must not be combined with uncommitted/staged/unstaged/last-commit. The base shortcut supplies both --base and --diff-type since-base correctly.
 
 Native review options and directory targets remain available:
 

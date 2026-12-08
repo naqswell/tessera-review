@@ -122,7 +122,7 @@ The optional Rex component has repeatable local install/status/uninstall command
 
 ## Tessera modules
 
-[Tessera Neovim](https://github.com/naqswell/tessera-nvim) is an independent editor setup. Select --browser-review plannotator there after installing this module, or choose Difit or no browser provider. The editor passes its selected comparison to pln as a static patch. Standalone patch feedback returns to Neovim; new editor-to-agent Inbox publication is not implemented. Opening an existing agent-published native review retains that integration's delivery semantics.
+[Tessera Neovim](https://github.com/naqswell/tessera-nvim) is an independent editor setup. Select --browser-review plannotator there after installing this module, or keep browser review disabled. The editor passes its selected comparison to pln as a static patch. Standalone patch feedback returns to Neovim; new editor-to-agent Inbox publication is not implemented. Opening an existing agent-published native review retains that integration's delivery semantics.
 
 ## License and contributions
 

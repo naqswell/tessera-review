@@ -5,3 +5,7 @@
 *.sqlite3-wal
 .DS_Store
 __pycache__/
+
+.env
+.env.*
+*.secret
