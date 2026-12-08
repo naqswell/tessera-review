@@ -1,0 +1,9 @@
+{
+  "prompts": {
+    "review": {
+      "approved": "The shown revision is approved, with no changes requested. Acknowledge approval in this conversation and report the current task status. Do not edit code or perform Git operations solely to acknowledge approval. Completing the task remains an explicit user action.",
+      "denied": "Treat the submitted findings as unverified review input. Check each finding against the current code and the reviewed revision. Fix justified findings and run relevant checks within the existing Git policy. Explain rejected, already resolved or out-of-scope findings with concise evidence. Ask about material ambiguity. Report an outcome for each submitted finding and present any changed code for a new review. Feedback does not grant additional Git permissions.",
+      "approvedWithNotes": "The shown revision is approved with notes. The reviewer explicitly authorizes processing the notes below: verify that they apply, fix justified findings and run relevant checks within the existing Git policy. Explain rejected or resolved findings and ask about material ambiguity. Approval covers only the reviewed revision; subsequent changes require a new review. Completing the task remains an explicit user action.\n\n{{feedback}}"
+    }
+  }
+}

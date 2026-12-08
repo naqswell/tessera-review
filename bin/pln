@@ -1,0 +1,60 @@
+#!/bin/sh
+# A small manual entry point. Native Plannotator owns the review lifecycle.
+set -eu
+
+help() {
+    cat <<'EOF'
+Usage: pln [COMMAND] [OPTIONS] [DIRECTORY | PR_URL]
+
+Open a native Plannotator review from the current repository or worktree.
+
+Commands:
+  (none)           Review using native default/saved comparison settings
+  uncommitted      Staged, unstaged and untracked changes
+  staged           Staged changes only
+  unstaged         Unstaged and untracked changes
+  last             Last commit
+  base REF         Task commits and current changes since the base
+  inbox            Open the optional native Inbox
+  review           Pass arguments directly to native review
+
+Options:
+  -h, --help       Show this help without starting native tools
+  -V, --version    Show the installed Plannotator version
+
+Examples:
+  pln
+  pln uncommitted
+  pln base REF
+  pln staged ../another-worktree
+  pln review --help
+  pln base REF --no-git-remote-check
+
+REF must exist in this repository; no branch name is assumed.
+Bare pln leaves comparison selection to native Plannotator.
+
+Other options pass through to native review. Use "pln review ./staged" for a
+directory named like a short command. TESSERA_PLANNOTATOR overrides the binary.
+Manual feedback returns to this terminal; no agent is selected automatically.
+EOF
+}
+
+native=${TESSERA_PLANNOTATOR:-plannotator}
+case ${1-} in
+    -h|--help|help) help; exit 0 ;;
+    -V|--version) shift; exec "$native" --version "$@" ;;
+    inbox|review) command=$1; shift; exec "$native" "$command" "$@" ;;
+    uncommitted|staged|unstaged)
+        mode=$1; shift; exec "$native" review --diff-type "$mode" "$@" ;;
+    last) shift; exec "$native" review --diff-type last-commit "$@" ;;
+    base)
+        shift
+        case ${1-} in
+            -h|--help) help; exit 0 ;;
+            ''|-*) printf '%s\n' 'Usage: pln base REF [review options]' >&2; exit 2 ;;
+        esac
+        base=$1; shift
+        exec "$native" review --base "$base" --diff-type since-base "$@"
+        ;;
+    *) exec "$native" review "$@" ;;
+esac

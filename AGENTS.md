@@ -1,0 +1,23 @@
+# Working on Tessera Review
+
+Read `GLOSSARY.md`, `docs/requirements.md`, and `docs/architecture.md` before changing behavior. All repository content and CLI messages must be in English. Generated prompts, templates and control messages must also be in English. Preserve user-supplied comments in their original language; do not translate them as part of dispatch.
+
+Prefer supported upstream interfaces and maintained dependencies. Do not patch Plannotator or agent source code. Keep machine paths, credentials, hostnames, and network settings out of tracked files.
+
+One task owns one worktree. Review capture must not change the real Git index, HEAD, or worktree. Only an explicitly assigned agent may modify task code. Never infer a session from the last active terminal or conversation.
+
+Do not claim agent delivery, a protection profile, or stable phone access is operational without an end-to-end test. Fail closed for unsupported execution profiles. Read-only inspection and capture do not authorize agent execution.
+
+Run `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, and `cargo test --locked` for code changes. Use isolated temporary repositories for integration tests. Never test push, merge, rebase, or discard against a real project.
+
+Perform a separate code review before reporting an implementation milestone complete. Check Git side effects, state races, process failures, identity binding, and unsupported-security claims. Record material findings and fixes. Formatting, compilation, and automated tests do not replace that review.
+
+Do not create commits, publish releases, install global hooks, modify ACLs, or enable login services unless the user explicitly requests the action. Application commit defaults do not authorize committing this repository.
+
+## Active scope after simplification
+
+The default module is a read-only doctor, a small manual pln entry point, an optional native prompt fragment, setup documentation and explicitly selected CLI/Rex setup scripts. The CLI installer delegates native binary installation upstream; do not introduce a custom package/update manager. Do not reintroduce agent launch, a task database, archive parsing, delivery queues, credential homes, forced native defaults or a second review lifecycle without a demonstrated upstream gap and an explicit scope decision. The independent managed-runtime experiment is research, not the default product. Preserve existing user state; do not migrate, delete or unlock it as part of housekeeping.
+
+For Rex setup changes, run `python3 -m unittest discover -s tests -p 'test_*.py' -v` as well. Preserve shell settings and existing browser choices; never overwrite symlink-managed shell files or enable client Remote Control. Do not infer successful reconnect or agent environment inheritance from direct browser opening.
+
+Live provider/browser checks are opt-in and must remain outside default CI and installation. Forwarded connections do not prove rendered UI; require an actual browser assertion or the user's confirmation of that current review before recording rendering success. Keep fixture native data writable within the chosen test sandbox without silently changing production permissions or relocating native history.

@@ -1,0 +1,23 @@
+# Copy to a private location and pass --config, or use config init.
+[tools]
+git = "git"
+plannotator = "plannotator"
+codex = "codex"
+opencode = "opencode"
+
+[policy]
+profile = "baseline"
+commit = "allow"
+push = "deny"
+merge = "deny"
+rebase = "deny"
+protected_branch_write = "deny"
+# Exact branch names; the selected base branch is also protected by agent run.
+protected_branches = ["main", "master"]
+worktree_delete = "deny"
+discard = "deny"
+
+# The default is a dedicated Plannotator directory under Tessera's state directory.
+# Override only in private machine configuration:
+# [inbox]
+# data_dir = "/absolute/path/to/private/plannotator-data"

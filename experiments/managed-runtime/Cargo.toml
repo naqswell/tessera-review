@@ -1,0 +1,37 @@
+[package]
+name = "tessera-review"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+description = "Portable task-bound code review for CLI coding agents"
+publish = false
+
+[dependencies]
+anyhow = "1"
+reqwest = { version = "0.13", default-features = false }
+clap = { version = "4", features = ["derive", "env"] }
+dirs = "6"
+rmcp = { version = "3.12.1", default-features = false, features = ["client", "transport-streamable-http-client-reqwest"] }
+rusqlite = { version = "0.43", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+shlex = "2.0.1"
+tokio = { version = "1", features = ["rt", "macros", "process", "time", "io-util", "signal"] }
+toml = "0.9"
+uuid = { version = "1", features = ["v4"] }
+tempfile = "3"
+
+[dev-dependencies]
+assert_cmd = "2"
+tempfile = "3"
+
+[profile.release]
+lto = "thin"
+strip = true
+
+[lints.rust]
+unsafe_code = "forbid"
+
+# Independent research crate; never part of the default module build.
+[workspace]
