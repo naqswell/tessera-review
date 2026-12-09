@@ -5,12 +5,11 @@ period of work by the assigned agent. It is an observed difference, not a claim
 about line authorship: manual and other writers' changes during that interval
 are included.
 
-In Neovim, **Review** on an ordinary file prefers a captured Last Turn for that
-worktree. Its visible title names Last Turn, and **Scope** switches to another
-range. When no turn was captured, Review compares against the branch upstream
-(Unpushed) and then all uncommitted changes; nothing is substituted silently.
-Choosing Last Turn when no turn exists opens an explanation instead of an empty
-patch.
+In Neovim, **Review** on an ordinary file opens the explicit Review scope list;
+it never guesses a range or opens Plannotator by itself. Last Turn is listed
+first, followed by Unpushed, Uncommitted and the native ranges. Its visible
+title names Last Turn, and **Scope** switches to another range. Choosing Last
+Turn when no turn exists opens an explanation instead of an empty patch.
 
 ## What is captured
 
