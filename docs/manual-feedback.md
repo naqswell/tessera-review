@@ -18,6 +18,8 @@ Neovim retains working (including native untracked files), staged, base-to-HEAD 
 
 Without an assignment this is local inspection; final output returns to the terminal or `:BrowserReviewResult`. An assigned but disconnected agent stops before launch rather than choosing another. Unknown native argument shapes or an unbound explicit target directory remain local. Inspect the native diff/context before sending.
 
+Neovim also supports [editor notes](editor-notes.md): local drafts on ordinary files or either diff side, with explicit **Notes → Send N** delivery to the same assignment and native Inbox. Saving a draft never sends. This is a separate draft surface; browser and editor drafts are not synchronized.
+
 ## Decisions, status and retry
 
 - Annotated feedback sends its native rendered message, including global/file/line notes.

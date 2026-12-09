@@ -66,7 +66,7 @@ pln --version
 nvim /path/to/project    # Editor only or combined installation
 ```
 
-Run only the checks for installed components. Help/version and the editor's built-in startup check do not prove rendered phone access or feedback delivery. Connecting a selected agent, checking its recipient and sending comments is an additional workflow test. No native review or agent is started by these installers.
+Run only the checks for installed components. Help/version and the editor's built-in startup check do not prove rendered phone access or feedback delivery. Connecting a selected agent, checking its recipient and sending comments is an additional workflow test. No native review or agent is started by these installers. Editor notes and Last Turn require the installed Tessera Review runtime; Last Turn lifecycle adapters for Codex/OpenCode are a separate opt-in connection described in [Last Turn](last-turn.md).
 
 ## Ownership and removal
 

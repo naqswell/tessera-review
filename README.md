@@ -33,6 +33,20 @@ Python 3 is required for preserving native JSON settings. Rust/rustup builds the
 
 Use [ordinary review and Send Feedback](docs/manual-feedback.md). Choose a connected recipient once with pln agent (or Review in Neovim), then the normal native button delivers global, file and line comments. Plannotator UI is unchanged; no Threads navigation is required.
 
+Neovim can also draft [editor notes](docs/editor-notes.md) on ordinary files
+and either side of a diff, including deleted lines and selected commits. Saving
+is local; **Notes** shows the drafts and **Send N** delivers one task-scoped
+batch to the same assigned agent through native Inbox. **Code changed** keeps an
+old anchor visible instead of moving or discarding it. Plannotator remains
+untouched and browser drafts stay independent.
+
+[Last Turn](docs/last-turn.md) captures the worktree difference from before an
+assigned-agent iteration through its observed idle boundary. It uses a
+throwaway Git index and stores self-contained patches, so the real index, HEAD
+and branch are untouched. Changes exposes Running, Completed, Interrupted,
+Failed, Incomplete, history and explicit **New changes**; captures remain
+labelled `boundary: unverified` until each harness case is certified.
+
 The default [workflow](docs/workflow.md) opens a review when a change is ready. A persistent native Inbox window inside Rex is optional; no manual page-reload loop is prescribed.
 
 ## Use native tools

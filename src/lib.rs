@@ -1,5 +1,7 @@
 //! Native Plannotator interoperability and read-only compatibility checks.
 pub mod feedback;
+pub mod notes;
+pub mod turn;
 use clap::ValueEnum;
 use serde::Serialize;
 use std::{path::PathBuf, process::Stdio, time::Duration};

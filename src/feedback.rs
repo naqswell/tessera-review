@@ -15,9 +15,9 @@ use tokio::process::Command;
 
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(deny_unknown_fields)]
-struct Target {
-    host: String,
-    session: String,
+pub(crate) struct Target {
+    pub(crate) host: String,
+    pub(crate) session: String,
 }
 
 #[derive(Clone, Deserialize, Serialize)]
@@ -55,7 +55,7 @@ struct Receipt {
     extra: Map<String, Value>,
 }
 
-fn state_dir() -> Result<PathBuf> {
+pub(crate) fn state_dir() -> Result<PathBuf> {
     let folder = std::env::var_os("XDG_STATE_HOME")
         .map(PathBuf::from)
         .or_else(|| std::env::var_os("HOME").map(|home| PathBuf::from(home).join(".local/state")))
@@ -89,7 +89,80 @@ fn read_binding(root: &str) -> Result<Option<Binding>> {
     Ok(Some(value))
 }
 
-fn parent_dir(file: &Path) -> Result<()> {
+pub(crate) fn assigned_target(root: &str) -> Result<Option<Target>> {
+    Ok(read_binding(root)?.map(|binding| binding.to))
+}
+
+pub(crate) fn pending_receipt(root: &str) -> Result<Option<String>> {
+    Ok(read_binding(root)?.and_then(|binding| binding.pending_receipt))
+}
+
+pub(crate) fn clear_pending_receipt(root: &str, receipt: &Path) -> Result<()> {
+    let _lock = assignment_lock(root)?;
+    if let Some(mut binding) = read_binding(root)?
+        && binding
+            .pending_receipt
+            .as_deref()
+            .is_some_and(|saved| same_receipt(saved, receipt))
+    {
+        binding.pending_receipt = None;
+        save(&binding_file(root)?, &binding)?;
+    }
+    Ok(())
+}
+
+#[derive(Debug)]
+pub(crate) struct ReceiptState {
+    pub(crate) status: String,
+}
+
+pub(crate) fn receipt_state(file: &Path) -> Result<ReceiptState> {
+    let packet: Receipt = serde_json::from_slice(&fs::read(file)?)?;
+    Ok(ReceiptState {
+        status: packet.status,
+    })
+}
+
+/// Persist a person-message batch before any network attempt, so a repeated
+/// send can reuse the exact same native key and receipt.
+pub(crate) fn write_outgoing(
+    root: &str,
+    file: &Path,
+    to: &Target,
+    body: String,
+    idempotency_key: String,
+    decision: Value,
+) -> Result<()> {
+    ensure!(
+        !to.host.is_empty()
+            && !to.session.is_empty()
+            && !body.trim().is_empty()
+            && idempotency_key.starts_with("tessera-review-"),
+        "Invalid outgoing message"
+    );
+    let packet = Receipt {
+        version: 1,
+        worktree: root.to_owned(),
+        status: "unconfirmed".into(),
+        decision,
+        request: Request {
+            to: to.clone(),
+            body,
+            idempotency_key,
+        },
+        thread_id: None,
+        extra: Map::new(),
+    };
+    save(file, &packet)
+}
+
+pub(crate) async fn deliver_receipt(native: &OsStr, file: &Path, root: &str) -> Result<()> {
+    let mut packet: Receipt = serde_json::from_slice(&fs::read(file)?)?;
+    deliver(native, file, &mut packet, root).await?;
+    Ok(())
+}
+
+pub(crate) fn parent_dir(file: &Path) -> Result<()> {
     let mut builder = fs::DirBuilder::new();
     builder.recursive(true);
     #[cfg(unix)]
@@ -101,7 +174,7 @@ fn parent_dir(file: &Path) -> Result<()> {
     Ok(())
 }
 
-fn save(file: &Path, value: &impl Serialize) -> Result<()> {
+pub(crate) fn save(file: &Path, value: &impl Serialize) -> Result<()> {
     parent_dir(file)?;
     let mut temporary =
         tempfile::NamedTempFile::new_in(file.parent().context("State file has no parent")?)?;
@@ -199,7 +272,7 @@ fn strings(values: &[&str]) -> Vec<OsString> {
     values.iter().map(OsString::from).collect()
 }
 
-async fn worktree(directory: Option<&OsStr>) -> Result<String> {
+pub(crate) async fn worktree(directory: Option<&OsStr>) -> Result<String> {
     let cwd = directory
         .map(OsString::from)
         .unwrap_or(std::env::current_dir()?.into_os_string());

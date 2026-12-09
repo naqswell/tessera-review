@@ -12,12 +12,28 @@ _Avoid_: Session, conversation
 The current agent session responsible for carrying out a **Task**. Replacing it is an explicit reassignment and preserves the task's review history.
 _Avoid_: Last active agent, default chat
 
+**Iteration**:
+A continuous period of work by the **Assigned agent**, from starting execution until returning to idle. Additional inputs handled without returning to idle belong to the same iteration.
+_Avoid_: Single user message, tool call, commit
+
+**Last Turn**:
+The changes in a **Task**'s worktree during its most recent **Iteration**, including changes made by other writers during that interval. It describes observed changes, not authorship.
+_Avoid_: Agent-authored diff
+
 **Review revision**:
 A captured version of the changes presented for a **Task**. Feedback refers to the revision that the reviewer actually saw.
 _Avoid_: Live diff
 
+**Draft comment**:
+A review comment saved by the person that has not yet been submitted in a **Feedback batch**.
+_Avoid_: Sent feedback
+
+**Comment anchor**:
+The passage of code in a **Review revision** to which a comment refers, including code that has since been changed or removed.
+_Avoid_: Current cursor position
+
 **Feedback batch**:
-A set of review comments sent together for a **Review revision** to a **Task**.
+A selected set of review comments sent together to one **Task**. Each comment retains its own **Comment anchor** and **Review revision**, so one batch may refer to multiple revisions.
 _Avoid_: Prompt, shell command
 
 **Delivery**:

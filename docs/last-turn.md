@@ -1,0 +1,126 @@
+# Last Turn
+
+Last Turn shows the worktree changes observed during the most recent continuous
+period of work by the assigned agent. It is an observed difference, not a claim
+about line authorship: manual and other writers' changes during that interval
+are included.
+
+## What is captured
+
+- A baseline snapshot when the assigned agent accepts a new user input.
+- An end snapshot when the harness reports idle, interruption, failure, or the
+  session ends.
+- A self-contained patch and a file summary stored outside the repository.
+- Snapshots use a throwaway Git index and a separate object directory; the
+  real index, HEAD, branch, refs and worktree are not changed. Raw worktree
+  bytes are hashed with Git filters disabled, so clean filters and LFS do not
+  replace the reviewed content. Tracked ignored files are included; untracked
+  ignored files are not.
+- A patch is capped at 64 MiB; an oversized or unreadable snapshot is marked
+  Incomplete rather than claiming a complete result.
+- Codex `Interrupt` and `SessionEnd` hooks have a three-second limit. A capture
+  killed by that limit may leave an explicit Incomplete result without a patch;
+  the normal prompt/Stop paths use longer limits.
+
+If the harness is busy across several inputs or steering messages, the first
+baseline is preserved for the same continuous iteration. A later input does not
+reset it. A following iteration is a separate record.
+
+Retention defaults to the latest ten iterations. Set
+`TESSERA_LAST_TURN_LIMIT` to a value from 1 to 1000. Iterations explicitly
+marked as referenced are kept beyond the limit. Patches are ordinary files in
+XDG state, so a later Git garbage collection cannot make a referenced version
+unreadable.
+
+## States
+
+| State | Meaning |
+| --- | --- |
+| Running | The assigned agent is working; the view can refresh automatically. |
+| Completed | An idle boundary was observed and the result is frozen. |
+| Stopping | Stop was observed; a short grace period checks for continuation. |
+| Interrupted | The turn was interrupted; available changes are retained. |
+| Failed | The harness reported an execution error; available changes are retained. |
+| Incomplete | A boundary or snapshot was missing or unreliable. The view does not claim an exact full-iteration diff. |
+
+Boundary capture is deliberately labelled `unverified` until the selected
+harness and scenario have been independently certified. A completed state
+means the observed hook sequence completed; it is not a promise of exactly-once
+processing.
+
+## Neovim controls
+
+- **Changes → Last Turn** opens the current or latest iteration.
+- While it runs, the patch view refreshes and retains the cursor/view position.
+- On completion the same view freezes.
+- **Files** jumps to a changed file's patch section; **History** lists retained
+  iterations.
+- A newer iteration produces **New changes**; it does not replace the open
+  review automatically. Choose it explicitly.
+- On the phone, the same patch uses the full-width Changes area and large
+  More/toolbar controls.
+
+The desktop view is a patch buffer in Changes. It is intentionally not a
+per-file Diffview layout: the saved patch is the durable artifact and remains
+readable independently of Git objects.
+
+## Harness connection
+
+Connection is opt-in. Do not install these globally without an explicit choice.
+
+### Codex
+
+Merge `adapters/codex/hooks.json` into the selected Codex hooks source. It
+registers `UserPromptSubmit`, `Stop`, `Interrupt` and `SessionEnd` calls to
+`tessera-review turn hook codex`. Review/trust the hooks in `/hooks`, or use
+`--dangerously-bypass-hook-trust` only for vetted automation. The hook uses
+`session_id` and `cwd`; it captures only when that session exactly matches the
+worktree's Tessera assignment.
+
+### OpenCode
+
+Copy or link `adapters/opencode/tessera-last-turn.js` into the selected
+OpenCode plugin directory (a local plugin directory is auto-discovered; a
+single configured file is not). It supports both the v1 `server()` event hook
+and the v2 `setup()` / `ctx.session.hook("prompt")` / `ctx.event.subscribe()`
+surface. The adapter sends:
+
+- prompt admission through `session.hook("prompt")` and
+  `session.inbox.enqueued`;
+- `session.execution.succeeded`, `session.idle` or an idle status as idle;
+- `session.execution.failed` as failed;
+- `session.execution.interrupted` as interrupted.
+
+OpenCode places the session id in `event.data.sessionID` for execution events.
+The adapter merges `data` and `properties` before sending the payload.
+
+## CLI
+
+```sh
+pln turn current --json
+pln turn list --json
+pln turn patch ITERATION_ID
+pln turn reference ITERATION_ID
+pln turn unreference ITERATION_ID
+tessera-review turn hook codex      # stdin JSON, used by hooks
+tessera-review turn hook opencode   # stdin JSON, used by the plugin
+```
+
+`pln turn reference` keeps an iteration beyond the retention limit. Use it when
+a draft or submitted comment refers to that version.
+
+## Evidence and limits
+
+The 2026-12-09 live checks recorded separate Codex and OpenCode runs in isolated
+temporary repositories: a bound session produced a completed capture whose patch
+contained the agent-created file, while HEAD, branch and the real index stayed
+unchanged. See [the capture review](reviews/2026-12-09-last-turn-capture.md).
+
+Not yet certified:
+
+- every Codex Stop-continuation sequence and long error path;
+- all OpenCode busy/steering timing, permission/question pauses and restarts;
+- a comment attached directly to a Last Turn patch (editor notes currently
+  target ordinary files and Changes/Diffview sides);
+- rendered phone behavior beyond the headless terminal checks;
+- exactly-once processing or immutable Git enforcement.

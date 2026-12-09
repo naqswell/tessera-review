@@ -1,0 +1,51 @@
+{
+  "description": "Tessera Last Turn capture. Review and trust these hooks in /hooks before use. They only observe lifecycle events and write snapshots outside the repository.",
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "tessera-review turn hook codex",
+            "timeout": 600,
+            "statusMessage": "Capturing the Last Turn baseline"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "tessera-review turn hook codex",
+            "timeout": 600,
+            "statusMessage": "Capturing Last Turn changes"
+          }
+        ]
+      }
+    ],
+    "Interrupt": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "tessera-review turn hook codex",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "tessera-review turn hook codex",
+            "timeout": 3
+          }
+        ]
+      }
+    ]
+  }
+}

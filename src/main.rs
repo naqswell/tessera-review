@@ -19,6 +19,11 @@ enum Command {
         #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
         args: Vec<std::ffi::OsString>,
     },
+    #[command(hide = true)]
+    Turn {
+        #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
+        args: Vec<std::ffi::OsString>,
+    },
     /// Probe versions only; do not start services or change configuration
     Doctor {
         /// Probe only this harness; omit to inspect Git and Plannotator alone
@@ -40,7 +45,40 @@ enum Command {
 #[tokio::main(flavor = "current_thread")]
 async fn main() -> Result<std::process::ExitCode, serde_json::Error> {
     let command = Cli::parse().command;
+    if let Command::Turn { args } = command {
+        return Ok(match tessera_review::turn::entry(&args).await {
+            Ok(()) => std::process::ExitCode::SUCCESS,
+            Err(error) => {
+                eprintln!("Tessera: {error:#}");
+                std::process::ExitCode::FAILURE
+            }
+        });
+    }
     if let Command::NativeFeedback { args } = command {
+        if args.get(1).and_then(|arg| arg.to_str()) == Some("turn") {
+            let result = tessera_review::turn::entry(&args[2..]).await;
+            return Ok(match result {
+                Ok(()) => std::process::ExitCode::SUCCESS,
+                Err(error) => {
+                    eprintln!("Tessera: {error:#}");
+                    std::process::ExitCode::FAILURE
+                }
+            });
+        }
+        if args.get(1).and_then(|arg| arg.to_str()) == Some("notes") {
+            let Some(native) = args.first() else {
+                eprintln!("Tessera: native command missing");
+                return Ok(std::process::ExitCode::FAILURE);
+            };
+            let result = tessera_review::notes::entry(native, &args[2..]).await;
+            return Ok(match result {
+                Ok(()) => std::process::ExitCode::SUCCESS,
+                Err(error) => {
+                    eprintln!("Tessera: {error:#}");
+                    std::process::ExitCode::FAILURE
+                }
+            });
+        }
         return Ok(tessera_review::feedback::entry(args).await);
     }
     let Command::Doctor {

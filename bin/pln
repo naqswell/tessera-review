@@ -18,6 +18,14 @@ Commands:
   inbox            Open the optional native Inbox
   agent            Choose a connected feedback recipient for this worktree
   agent --clear    Remove this worktree's recipient (local inspection)
+  notes            List unsent editor notes for this worktree
+  note add         Save a note from a JSON request on stdin (never sends)
+  note update      Change a saved note's selection or text from JSON
+  note delete ID   Delete one unsaved note
+  note send        Send selected unsent notes to the assigned agent
+  note retry       Retry the same batch after an unconfirmed delivery
+  note discard     Return an unconfirmed batch to unsent drafts (may duplicate)
+  turn             Last Turn: current, list, patch, reference
   send RECEIPT     Retry an unconfirmed receipt with the same native send key
   review           Pass arguments directly to native review
 
@@ -41,6 +49,7 @@ directory named like a short command. TESSERA_PLANNOTATOR overrides the binary.
 Run pln agent once per worktree to assign an exact connected native session.
 Then the ordinary Send Feedback button delivers line, file and global comments.
 Without an assignment, review remains local. Native Inbox owns agent delivery.
+Editor notes stay local until pln note send; sending uses the same assignment.
 EOF
 }
 
@@ -58,6 +67,9 @@ case ${1-} in
     -h|--help|help) help; exit 0 ;;
     -V|--version) shift; exec "$native" --version "$@" ;;
     inbox|agent|send) command=$1; shift; runtime "$command" "$@" ;;
+    notes) shift; runtime notes list "$@" ;;
+    note) shift; runtime notes "$@" ;;
+    turn) shift; runtime turn "$@" ;;
     review) shift; review "$@" ;;
     uncommitted|staged|unstaged)
         mode=$1; shift; review --diff-type "$mode" "$@" ;;
