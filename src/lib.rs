@@ -82,7 +82,7 @@ pub async fn doctor(tools: &Tools, harness: Option<Harness>) -> Report {
         check(
             "plannotator",
             &tools.plannotator,
-            Some("plannotator 0.29.25")
+            Some("plannotator 0.29.26")
         ),
     );
     let mut checks = vec![git, plannotator];

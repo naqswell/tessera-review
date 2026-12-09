@@ -15,7 +15,10 @@ feedback, but they are drafted locally first. Saving a note never sends it.
    nothing is delivered.
 
 Both sides of a diff are commentable. The old side includes deleted lines and
-the old path of a rename; the new side includes added and context lines.
+the old path of a rename; the new side includes added and context lines. In a
+Last Turn patch, select changed/context lines and press **Note**; the draft keeps
+the saved iteration, patch path and exact patch excerpt, and marks that
+iteration referenced for retention.
 Selected commits and branch comparisons retain their exact commit ids. A phone
 Changes diff maps the selected patch lines back to the reviewed file side.
 

@@ -61,6 +61,14 @@ fn boundary_default() -> String {
     "unverified".into()
 }
 
+fn boundary_for(harness: &str) -> &'static str {
+    match harness {
+        "codex" => "prompt-stop",
+        "opencode" => "execution-idle",
+        _ => "unverified",
+    }
+}
+
 #[derive(Deserialize, Serialize)]
 struct Store {
     version: u8,
@@ -889,7 +897,7 @@ async fn hook(harness: &str, _args: &[OsString]) -> Result<()> {
                     patch: None,
                     files: Vec::new(),
                     error,
-                    boundary: "unverified".into(),
+                    boundary: boundary_for(harness).into(),
                     referenced: false,
                 };
                 store.iterations.push(turn);
@@ -923,14 +931,26 @@ async fn hook(harness: &str, _args: &[OsString]) -> Result<()> {
                             "No baseline was available for this turn; the iteration is incomplete"
                                 .into(),
                         ),
-                        boundary: "unverified".into(),
+                        boundary: "missing-baseline".into(),
                         referenced: false,
                     });
                 }
             }
         }
         "interrupt" => {
-            if let Some(turn) = active_mut(&mut store) {
+            if let Some(index) = store
+                .iterations
+                .iter()
+                .position(|turn| matches!(turn.status.as_str(), "running" | "stopping"))
+            {
+                {
+                    let turn = &mut store.iterations[index];
+                    turn.status = "interrupted".into();
+                    turn.error = Some("The turn was interrupted".into());
+                    turn.ended_at = Some(now());
+                }
+                save_store(&root, &store)?;
+                let turn = &mut store.iterations[index];
                 capture_end(
                     &root,
                     turn,
@@ -976,6 +996,7 @@ async fn hook(harness: &str, _args: &[OsString]) -> Result<()> {
                     turn.status = "incomplete".into();
                     turn.error = Some("The session ended before an idle boundary".into());
                     turn.ended_at = Some(now());
+                    save_store(&root, &store)?;
                 }
             }
         }

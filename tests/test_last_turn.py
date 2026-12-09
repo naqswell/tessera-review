@@ -89,6 +89,7 @@ class LastTurn(unittest.TestCase):
         self.hook('Stop', turn_id='turn-1')
         state = self.current()
         self.assertEqual(state['latest']['status'], 'completed')
+        self.assertEqual(state['latest']['boundary'], 'prompt-stop')
         patch_path = Path(state['latest']['patch'])
         self.assertTrue(patch_path.exists())
         patch = patch_path.read_text()
@@ -185,6 +186,7 @@ class LastTurn(unittest.TestCase):
         self.hook('idle', session='ses_one', harness='opencode')
         idle = self.current()['latest']
         self.assertEqual(idle['status'], 'completed')
+        self.assertEqual(idle['boundary'], 'execution-idle')
         self.hook('idle', session='ses_one', harness='opencode')
         rows = json.loads(subprocess.run([self.pln, 'turn', 'list', '--json'], cwd=self.repo,
                                          env=self.env, capture_output=True, text=True).stdout)['iterations']
@@ -215,6 +217,19 @@ class LastTurn(unittest.TestCase):
         state = self.current()['latest']
         self.assertEqual(state['status'], 'incomplete')
         self.assertIsNone(state['patch'])
+        self.assertIsNotNone(state['error'])
+
+
+    def test_interrupt_with_unavailable_snapshot_still_persists_interrupted(self):
+        self.bind()
+        self.hook('UserPromptSubmit', turn_id='turn-1')
+        (self.repo / 'file.txt').chmod(0)
+        try:
+            self.hook('Interrupt', turn_id='turn-1')
+        finally:
+            (self.repo / 'file.txt').chmod(0o644)
+        state = self.current()['latest']
+        self.assertEqual(state['status'], 'interrupted')
         self.assertIsNotNone(state['error'])
 
     def test_other_sessions_and_unassigned_worktrees_are_ignored(self):

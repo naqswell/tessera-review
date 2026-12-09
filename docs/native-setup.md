@@ -29,7 +29,7 @@ Use an interactive native Codex session with Inbox, or the Inbox's own Codex lau
 The tested OpenCode CLI supports installing the official pinned plugin:
 
 ```sh
-opencode plugin add @plannotator/opencode@0.29.25
+opencode plugin add @plannotator/opencode@0.29.26
 ```
 
 This command installs the plugin and changes global OpenCode configuration. Inspect existing plugins first and use the native operation only when installation is intended. Preserve existing options, permissions, providers and other plugins. Do not install a separate Tessera runtime or change approval settings for this integration.

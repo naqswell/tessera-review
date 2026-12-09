@@ -27,6 +27,8 @@ struct Side {
     commit: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     stage: Option<u8>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    patch: Option<String>,
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
@@ -38,6 +40,8 @@ struct Revision {
     left: Option<Side>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     right: Option<Side>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    iteration: Option<String>,
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
@@ -218,8 +222,16 @@ fn valid_commit(value: &str) -> bool {
 
 fn validate_revision(revision: &Revision) -> Result<()> {
     ensure!(
-        ["file", "working", "staged", "compare", "commit", "history"]
-            .contains(&revision.kind.as_str()),
+        [
+            "file",
+            "working",
+            "staged",
+            "compare",
+            "commit",
+            "history",
+            "last-turn",
+        ]
+        .contains(&revision.kind.as_str()),
         "Unsupported review revision kind"
     );
     ensure!(
@@ -235,9 +247,15 @@ fn validate_revision(revision: &Revision) -> Result<()> {
         .flatten()
     {
         ensure!(
-            ["working", "index", "commit"].contains(&side.source.as_str()),
+            ["working", "index", "commit", "patch"].contains(&side.source.as_str()),
             "Unsupported review side source"
         );
+        if side.source == "patch" {
+            ensure!(
+                side.patch.as_deref().is_some_and(|path| !path.is_empty()),
+                "A patch side needs a saved patch path"
+            );
+        }
         if side.source == "commit" {
             ensure!(
                 side.commit.as_deref().is_some_and(valid_commit),
@@ -323,6 +341,14 @@ async fn side_text(root: &str, side: &Side, path: &str) -> Result<Option<String>
         "commit" => {
             let commit = side.commit.as_deref().context("Commit side is missing")?;
             git_bytes(root, &format!("{commit}:{path}")).await?
+        }
+        "patch" => {
+            let patch = side.patch.as_deref().context("Patch side is missing")?;
+            match fs::read(patch) {
+                Ok(bytes) => Some(bytes),
+                Err(error) if error.kind() == io::ErrorKind::NotFound => None,
+                Err(error) => return Err(error.into()),
+            }
         }
         _ => bail!("Unsupported review side source"),
     };
@@ -618,6 +644,7 @@ fn side_label(side: &Side) -> String {
             .as_deref()
             .map(|commit| format!("commit {}", commit.chars().take(12).collect::<String>()))
             .unwrap_or_else(|| "commit".into()),
+        "patch" => "last-turn patch".into(),
         _ => side.source.clone(),
     }
 }
@@ -631,14 +658,25 @@ fn batch_body(root: &str, drafts: &[Draft]) -> String {
     );
     for (index, draft) in drafts.iter().enumerate() {
         let fence = fence(&draft.anchor.excerpt);
-        body.push_str(&format!(
-            "\n## Note {} — {}:{}-{} ({})\n",
-            index + 1,
-            draft.anchor.path,
-            draft.anchor.line_start,
-            draft.anchor.line_end,
-            draft.anchor.side
-        ));
+        if draft.revision.kind == "last-turn" {
+            body.push_str(&format!(
+                "\n## Note {} — {} (Last Turn patch lines {}-{}, {})\n",
+                index + 1,
+                draft.anchor.path,
+                draft.anchor.line_start,
+                draft.anchor.line_end,
+                draft.anchor.side
+            ));
+        } else {
+            body.push_str(&format!(
+                "\n## Note {} — {}:{}-{} ({})\n",
+                index + 1,
+                draft.anchor.path,
+                draft.anchor.line_start,
+                draft.anchor.line_end,
+                draft.anchor.side
+            ));
+        }
         body.push_str(&format!(
             "Revision: {} ({})\n",
             draft.revision.label,
@@ -923,12 +961,15 @@ mod tests {
                 source: "index".into(),
                 commit: None,
                 stage: Some(0),
+                patch: None,
             }),
             right: Some(Side {
                 source: "working".into(),
                 commit: None,
                 stage: None,
+                patch: None,
             }),
+            iteration: None,
         }
     }
 

@@ -3,9 +3,11 @@
 This review records separate live checks of the installed Codex 0.174.0 and
 OpenCode 2.4.6 lifecycle adapters. The checks used isolated temporary
 repositories and state directories. No global hooks, ACLs, login services or
-agent launch configuration were changed. Plannotator 0.29.26 is installed; the
-repository's tested delivery baseline remains 0.29.25, and this review does not
-certify an Inbox delivery change.
+agent launch configuration were changed. Plannotator 0.29.26 is installed and
+is now the repository's tested pin; the separate
+[0.29.26 delivery check](2026-12-09-plannotator-02926.md) passed through the
+native Inbox and Rust adapter. This Last Turn review itself does not certify a
+browser delivery change.
 
 ## Codex 0.174.0
 
@@ -31,9 +33,10 @@ Observed result:
   difference was the agent-created untracked file. This run predates the later
   hardening that writes snapshot objects to an isolated object directory; only
   index/HEAD/branch/worktree preservation was asserted here.
-- The adapter state recorded `boundary: "unverified"`. The observation is real,
-  but a single completed turn does not certify every Stop continuation, error,
-  cancellation, permission pause or restart path.
+- The adapter state recorded the old `boundary: "unverified"` value; the current
+  implementation records this normal path as `prompt-stop`. The observation is
+  real, but a single completed turn does not certify every Stop continuation,
+  error, cancellation, permission pause or restart path.
 
 ## OpenCode 2.4.6
 
@@ -63,7 +66,8 @@ Observed result:
 
 Limits: the live run proves a normal prompt-to-execution-succeeded boundary.
 Asynchronous event delivery is not proven to be an awaited filesystem barrier
-under all load, so the iteration is still marked `unverified`. Busy/steering
+under all load, so the normal path is scoped as `execution-idle` rather than
+claiming all paths. Busy/steering
 coalescing, permission/question pauses, interruption, provider failure and
 server restart remain separate validation cases.
 

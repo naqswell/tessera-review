@@ -56,8 +56,8 @@ fi
 if ! command -v plannotator >/dev/null 2>&1 && ! [ -x "$setup_bin/plannotator" ]; then
     setup_tmp=$(mktemp -t tessera-plannotator.XXXXXX)
     trap 'rm -f "$setup_tmp"' 0
-    curl -fsSL https://raw.githubusercontent.com/backnotprop/plannotator/v0.29.25/scripts/install.sh -o "$setup_tmp"
-    bash "$setup_tmp" --version v0.29.25 --minimal --non-interactive
+    curl -fsSL https://raw.githubusercontent.com/backnotprop/plannotator/v0.29.26/scripts/install.sh -o "$setup_tmp"
+    bash "$setup_tmp" --version v0.29.26 --minimal --non-interactive
 fi
 mkdir -p "$setup_bin" "$(dirname -- "$setup_shell")"
 if ! [ -e "$setup_bin/tessera-review" ]; then ln -s "$setup_runtime" "$setup_bin/tessera-review"; fi

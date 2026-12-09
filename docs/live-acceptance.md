@@ -15,7 +15,7 @@ python3 tests/live/rex_agent_browser.py \
   --expected-client client:CURRENT_ID
 ```
 
-Repeat with --harness opencode and its selected executable. Tested pins are Plannotator 0.29.25, Codex 0.174.0 and OpenCode 2.4.6. BROWSER and REX_BLOCK must be inherited; REX_CLIENT must be unset. The native model executes the review command through its shell tool, writes a limited environment probe, waits for the review result and acknowledges approval in the same native session.
+Repeat with --harness opencode and its selected executable. Tested pins are Plannotator 0.29.26, Codex 0.174.0 and OpenCode 2.4.6. BROWSER and REX_BLOCK must be inherited; REX_CLIENT must be unset. The native model executes the review command through its shell tool, writes a limited environment probe, waits for the review result and acknowledges approval in the same native session.
 
 The script prints its private fixture directory and waits up to four minutes for rendered-UI confirmation. A human must actually see the before/after diff on the intended client. A supervising agent may create browser-confirmed inside that fixture **only after** receiving that confirmation or viewing an unambiguous screenshot of that current review. Forward creation, HTML requests and connection counts do not prove the UI rendered. Without confirmation, no approval is sent and the test fails. Do not pre-create the confirmation file or infer approval/confirmation from elapsed time.
 

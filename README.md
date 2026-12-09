@@ -44,8 +44,8 @@ untouched and browser drafts stay independent.
 assigned-agent iteration through its observed idle boundary. It uses a
 throwaway Git index and stores self-contained patches, so the real index, HEAD
 and branch are untouched. Changes exposes Running, Completed, Interrupted,
-Failed, Incomplete, history and explicit **New changes**; captures remain
-labelled `boundary: unverified` until each harness case is certified.
+Failed, Incomplete, history and explicit **New changes**; normal capture boundaries are labelled `prompt-stop` / `execution-idle`;
+other paths remain Incomplete until separately certified.
 
 The default [workflow](docs/workflow.md) opens a review when a change is ready. A persistent native Inbox window inside Rex is optional; no manual page-reload loop is prescribed.
 
@@ -86,7 +86,7 @@ TESSERA_PLANNOTATOR=/absolute/path/to/plannotator \
 
 | Component | Tested baseline |
 | --- | --- |
-| Plannotator | 0.29.25 |
+| Plannotator | 0.29.26 |
 | Codex CLI | 0.174.0 |
 | OpenCode | 2.4.6 |
 | Git | Availability/version output only |

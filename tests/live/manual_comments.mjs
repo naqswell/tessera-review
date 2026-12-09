@@ -33,7 +33,7 @@ if (harness === 'codex') {
 } else {
   mkdirSync(path.join(profile, 'opencode'));
   writeFileSync(path.join(profile, 'opencode/opencode.json'), JSON.stringify({
-    plugins: [{package:'@plannotator/opencode@0.29.25',options:{}}],
+    plugins: [{package:'@plannotator/opencode@0.29.26',options:{}}],
     policies: [{action:'provider.use',resource:'*',effect:'deny'},{action:'provider.use',resource:'openai',effect:'allow'}]
   }));
   env.PLANNOTATOR_OPENCODE_POSTINSTALL='0';

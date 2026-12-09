@@ -46,7 +46,7 @@ def main():
     args.plannotator = args.plannotator.expanduser().resolve(strict=True)
     expected = "codex-cli 0.174.0" if args.harness == "codex" else "opencode v2.4.6"
     assert run([str(args.agent), "--version"]).strip() == expected, "Use the tested harness version"
-    assert run([str(args.plannotator), "--version"]).strip() == "plannotator 0.29.25", "Use the tested Plannotator version"
+    assert run([str(args.plannotator), "--version"]).strip() == "plannotator 0.29.26", "Use the tested Plannotator version"
     assert os.environ.get("REX_BLOCK") and os.environ.get("BROWSER"), "Start inside a newly configured Rex zsh terminal"
     assert not os.environ.get("REX_CLIENT"), "Do not pin a browser recipient for this test"
     assert args.mobile_port or args.expected_client, "Supply the expected browser client for the Rex check"

@@ -28,7 +28,7 @@ Neovim also supports [editor notes](editor-notes.md): local drafts on ordinary f
 - Accepted means native Inbox retained the message for the selected session; read/reply/fix are separate outcomes.
 - If delivery is unconfirmed, the output identifies a saved receipt. Run `pln send RECEIPT` from that same worktree to retry the same native key. Do not create a new review to retry the same submission. No background retry exists.
 
-Assignments and receipts are private files under XDG_STATE_HOME/tessera/review (default ~/.local/state/tessera/review), outside repositories. Native history, sessions and queue stay with Plannotator. The local API is tested against 0.29.25. No restart recovery, physical-phone success or blanket exactly-once guarantee is inferred from an accepted HTTP reply.
+Assignments and receipts are private files under XDG_STATE_HOME/tessera/review (default ~/.local/state/tessera/review), outside repositories. Native history, sessions and queue stay with Plannotator. The local API is tested against 0.29.26. No restart recovery, physical-phone success or blanket exactly-once guarantee is inferred from an accepted HTTP reply.
 
 ## Tests
 

@@ -20,7 +20,7 @@ fn checks_only_selected_tools_and_inherits_native_environment_without_creating_s
         let git = executable(root.path(), "git path", "git version 2.50.0");
         let plannotator = root.path().join("plannotator");
         let native = root.path().join("native-data-must-stay-absent");
-        std::fs::write(&plannotator,"#!/bin/sh\n[ \"$#\" = 1 ] && [ \"$1\" = '--version' ] || exit 9\n[ \"$PLANNOTATOR_AI\" = 'user-choice' ] && [ \"$PLANNOTATOR_BROWSER\" = 'chosen-browser' ] || exit 8\nprintf '%s\\n' 'plannotator 0.29.25'\n").unwrap();
+        std::fs::write(&plannotator,"#!/bin/sh\n[ \"$#\" = 1 ] && [ \"$1\" = '--version' ] || exit 9\n[ \"$PLANNOTATOR_AI\" = 'user-choice' ] && [ \"$PLANNOTATOR_BROWSER\" = 'chosen-browser' ] || exit 8\nprintf '%s\\n' 'plannotator 0.29.26'\n").unwrap();
         std::fs::set_permissions(&plannotator, std::fs::Permissions::from_mode(0o700)).unwrap();
         let marker = root.path().join("unselected-ran");
         let unselected = root.path().join("unselected");
@@ -79,7 +79,7 @@ fn missing_unknown_or_empty_versions_fail_without_running_setup() {
     for version in [None, Some("codex-cli 9.9.9"), Some("")] {
         let root = tempfile::TempDir::new().unwrap();
         let git = executable(root.path(), "git", "git version 2.50.0");
-        let plan = executable(root.path(), "plannotator", "plannotator 0.29.25");
+        let plan = executable(root.path(), "plannotator", "plannotator 0.29.26");
         let codex = version
             .map(|v| executable(root.path(), "codex", v))
             .unwrap_or_else(|| root.path().join("missing"));

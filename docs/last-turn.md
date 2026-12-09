@@ -43,9 +43,11 @@ unreadable.
 | Failed | The harness reported an execution error; available changes are retained. |
 | Incomplete | A boundary or snapshot was missing or unreliable. The view does not claim an exact full-iteration diff. |
 
-Boundary capture is deliberately labelled `unverified` until the selected
-harness and scenario have been independently certified. A completed state
-means the observed hook sequence completed; it is not a promise of exactly-once
+The normal observed boundaries are scoped in the state: `prompt-stop` for
+Codex and `execution-idle` for OpenCode. They were checked live on the tested
+versions. Other paths (steering, a continuation after the grace period,
+interrupt, restart or a missing event) still become Incomplete rather than an
+exact completed result. A completed state is not a promise of exactly-once
 processing.
 
 ## Neovim controls
@@ -53,8 +55,9 @@ processing.
 - **Changes → Last Turn** opens the current or latest iteration.
 - While it runs, the patch view refreshes and retains the cursor/view position.
 - On completion the same view freezes.
-- **Files** jumps to a changed file's patch section; **History** lists retained
-  iterations.
+- **Files** jumps to a changed file's patch section; **Note** opens the normal
+  editor-note form anchored to the saved patch lines; **History** lists
+  retained iterations.
 - A newer iteration produces **New changes**; it does not replace the open
   review automatically. Choose it explicitly.
 - On the phone, the same patch uses the full-width Changes area and large
@@ -106,8 +109,11 @@ tessera-review turn hook codex      # stdin JSON, used by hooks
 tessera-review turn hook opencode   # stdin JSON, used by the plugin
 ```
 
-`pln turn reference` keeps an iteration beyond the retention limit. Use it when
-a draft or submitted comment refers to that version.
+`pln turn reference` keeps an iteration beyond the retention limit. Saving a
+Last Turn note marks its iteration referenced automatically, so retention does
+not remove the context the comment quotes. The note stores the patch path and
+exact patch lines; if the patch is later unavailable it is shown as Code
+unavailable instead of being re-anchored.
 
 ## Evidence and limits
 
@@ -120,7 +126,5 @@ Not yet certified:
 
 - every Codex Stop-continuation sequence and long error path;
 - all OpenCode busy/steering timing, permission/question pauses and restarts;
-- a comment attached directly to a Last Turn patch (editor notes currently
-  target ordinary files and Changes/Diffview sides);
 - rendered phone behavior beyond the headless terminal checks;
 - exactly-once processing or immutable Git enforcement.

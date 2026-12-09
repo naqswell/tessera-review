@@ -229,6 +229,33 @@ class EditorNotes(unittest.TestCase):
         self.assertFalse(self.posts)
         self.assertEqual(len(self.notes()['drafts']), 1)
 
+
+    def test_last_turn_patch_anchor_keeps_the_saved_patch_context(self):
+        self.bind()
+        patch = self.base / 'iteration.patch'
+        lines = ['diff --git a/file.txt b/file.txt', '--- a/file.txt', '+++ b/file.txt',
+                 '@@ -1 +1 @@', '-BASE', '+changed in iteration']
+        patch.write_text('\n'.join(lines) + '\n')
+        revision = {'kind': 'last-turn', 'label': 'Last Turn · completed',
+                    'left': {'source': 'patch', 'patch': str(patch)},
+                    'right': {'source': 'patch', 'patch': str(patch)},
+                    'iteration': 'iteration-one'}
+        draft = self.add(side='new', lines=(6, 6), excerpt='+changed in iteration',
+                         text='Note on the saved iteration', revision=revision)
+        listed = self.notes()['drafts'][0]
+        self.assertEqual(listed['revision']['kind'], 'last-turn')
+        self.assertFalse(listed['changed'])
+        patch.unlink()
+        unavailable = self.notes()['drafts'][0]
+        self.assertTrue(unavailable['unavailable'])
+        self.assertTrue(unavailable['changed'])
+        patch.write_text('\n'.join(lines) + '\n')
+        result = self.send([draft['id']])
+        self.assertEqual(result['status'], 'accepted')
+        body = self.posts[0]['body']
+        self.assertIn('Last Turn patch lines 6-6', body)
+        self.assertIn('+changed in iteration', body)
+
     def test_stale_excerpt_is_rejected(self):
         result = self.call('note', 'add', data=json.dumps({
             'path': 'file.txt', 'side': 'new', 'line_start': 1, 'line_end': 1,

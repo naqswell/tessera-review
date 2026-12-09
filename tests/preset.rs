@@ -2,7 +2,7 @@ use serde_json::{Value, json};
 use std::{path::Path, process::Stdio, time::Duration};
 
 #[tokio::test]
-#[ignore = "Requires TESSERA_TEST_PLANNOTATOR=0.29.25; native CLI prompt composition, no model calls"]
+#[ignore = "Requires TESSERA_TEST_PLANNOTATOR=0.29.26; native CLI prompt composition, no model calls"]
 async fn native_review_composes_the_optional_preset_for_each_decision() {
     let binary =
         std::env::var_os("TESSERA_TEST_PLANNOTATOR").expect("Set the pinned native executable");

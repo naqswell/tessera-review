@@ -37,9 +37,9 @@ milestone and must not change stock Plannotator.
 
 Stage 1 (editor comments, anchors, local drafts, one task-scoped batch, native Inbox delivery and phone controls) is implemented in `src/notes.rs`, the `pln note` commands and the tessera-nvim `review_notes` module. Its acceptance coverage includes ordinary files, both Diffview sides, deleted/old-side lines, multiple revisions in one batch, selection exclusion, stale-excerpt detection, path escape rejection, missing assignment, same-key retry, explicit pending-batch discard and the full-width phone form.
 
-Stage 2 harness adapters are implemented in `adapters/codex/hooks.json` and `adapters/opencode/tessera-last-turn.js`; separate live checks for Codex 0.174.0 and OpenCode 2.4.6 are recorded in `docs/reviews/2026-12-09-last-turn-capture.md`. They prove normal completed-turn capture and unchanged Git state, not every steering, continuation, error or restart boundary; captures remain `boundary: unverified`.
+Stage 2 harness adapters are implemented in `adapters/codex/hooks.json` and `adapters/opencode/tessera-last-turn.js`; separate live checks for Codex 0.174.0 and OpenCode 2.4.6 are recorded in `docs/reviews/2026-12-09-last-turn-capture.md`. They prove normal completed-turn capture and unchanged Git state, not every steering, continuation, error or restart boundary; normal captures are scoped as `prompt-stop` / `execution-idle`, while unsupported paths remain Incomplete.
 
-Stage 3 (Changes integration, running refresh, frozen completion, New changes, history, retention) is implemented in `src/turn.rs` and the tessera-nvim `last_turn` module. Stage 4 full cross-harness, Git, phone and installation acceptance, plus a separate review before publication, remains pending.
+Stage 3 (Changes integration, running refresh, frozen completion, New changes, history, retention and saved-patch note anchors) is implemented in `src/turn.rs` and the tessera-nvim `last_turn` module. Stage 4 full cross-harness, Git, phone and installation acceptance, plus a separate review before publication, remains pending.
 
 ## Harness research, not implementation evidence
 

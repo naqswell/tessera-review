@@ -59,7 +59,7 @@ not treated as a substitute.
 
 - `cargo fmt --check`, `cargo clippy --locked --all-targets -- -D warnings`
 - `cargo test --locked`
-- 41 Python tests, including editor notes, Last Turn and the OpenCode adapter
+- 43 Python tests, including editor notes, Last Turn and the OpenCode adapter
 - Neovim checks including `check_review_notes.lua`, `check_last_turn.lua` and
   the existing mobile/review/layout/commit/branch checks
 - `check_portable.py` both standalone and with a Review checkout

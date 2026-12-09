@@ -16,7 +16,7 @@ class ManualInstall(unittest.TestCase):
         self.bin = self.home / ".local/bin"
         self.bin.mkdir(parents=True)
         native = self.bin / "plannotator"
-        native.write_text('#!/bin/sh\nif [ "${1-}" = data-dir ]; then printf "%s/native data\\n" "$HOME"; else printf "plannotator 0.29.25\\n"; fi\n')
+        native.write_text('#!/bin/sh\nif [ "${1-}" = data-dir ]; then printf "%s/native data\\n" "$HOME"; else printf "plannotator 0.29.26\\n"; fi\n')
         native.chmod(0o700)
         self.shell_dir = self.home / "shell settings"
         self.shell_dir.mkdir()

@@ -12,21 +12,21 @@ sh scripts/install.sh
 sh scripts/install.sh --with-rex
 ```
 
-This small setup script installs a missing Plannotator through its official v0.29.25 binary-only installer, builds and links tessera-review, links pln and adds ~/.local/bin to zsh PATH. With Python 3 it merges updateCheck: false only if absent in the native config, using plannotator data-dir and retaining other keys, permissions and an existing-file backup. Explicit values are preserved and the native web switch remains available. Existing native installations are preserved; no per-agent hooks/plugins are installed. Keep the checkout for the command symlink. A fresh zsh terminal should resolve both plannotator and pln; an existing shell must source its startup file once. See [manual review](manual-review.md) for commands, conflicts, updating and removal. For selected agent delivery, connect the native harness and run pln agent in the task worktree (or choose it on first Review in Neovim). Rust runs the foreground final-feedback adapter; it adds no service or agent launcher. Source installation requires Rust/rustup, or an explicitly selected compatible TESSERA_REVIEW_RUNTIME executable. The remaining sections describe prerequisites and optional components.
+This small setup script installs a missing Plannotator through its official v0.29.26 binary-only installer, builds and links tessera-review, links pln and adds ~/.local/bin to zsh PATH. With Python 3 it merges updateCheck: false only if absent in the native config, using plannotator data-dir and retaining other keys, permissions and an existing-file backup. Explicit values are preserved and the native web switch remains available. Existing native installations are preserved; no per-agent hooks/plugins are installed. Keep the checkout for the command symlink. A fresh zsh terminal should resolve both plannotator and pln; an existing shell must source its startup file once. See [manual review](manual-review.md) for commands, conflicts, updating and removal. For selected agent delivery, connect the native harness and run pln agent in the task worktree (or choose it on first Review in Neovim). Rust runs the foreground final-feedback adapter; it adds no service or agent launcher. Source installation requires Rust/rustup, or an explicitly selected compatible TESSERA_REVIEW_RUNTIME executable. The remaining sections describe prerequisites and optional components.
 
 ## Prerequisites
 
 | Component | Required for | Tested baseline |
 | --- | --- | --- |
 | Git | Repository/worktree workflow | Available Git CLI |
-| Plannotator | Native UI and review delivery | 0.29.25 |
+| Plannotator | Native UI and review delivery | 0.29.26 |
 | Codex **or** OpenCode | Optional agent delivery | 0.174.0 / 2.4.6 |
 | Rex CLI and client | Optional remote browser integration | CLI 1.0.1, macOS client 1.0.0 |
 | Python 3 | Native JSON defaults, optional Rex helper and tests | macOS system Python 3.9 |
 | zsh | Optional automatic Rex browser environment | macOS /bin/zsh |
 | Rust/rustup | Native feedback runtime and diagnostics | Pinned rust-toolchain.toml |
 
-The setup script delegates missing native installation to the official pinned binary-only installer. For manual binary installation, use the [official tagged release](https://github.com/backnotprop/plannotator/releases/tag/v0.29.25), select the OS/architecture and check its digest. Existing installations take precedence; an unknown version is a reason to validate compatibility, not permission to overwrite or downgrade it. This module does not perform provider login. Keep credentials in the selected harness's native store.
+The setup script delegates missing native installation to the official pinned binary-only installer. For manual binary installation, use the [official tagged release](https://github.com/backnotprop/plannotator/releases/tag/v0.29.26), select the OS/architecture and check its digest. Existing installations take precedence; an unknown version is a reason to validate compatibility, not permission to overwrite or downgrade it. This module does not perform provider login. Keep credentials in the selected harness's native store.
 
 Use one task per worktree. Preserve the existing repository and agent configuration. Native session identity and worktree identity must both be explicit. The [native setup guide](native-setup.md) describes the selected MCP/plugin connection, behavior and current recovery limits. Global hook installation, ACL changes and login services are separate actions, not prerequisites installed here.
 
