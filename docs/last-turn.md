@@ -6,9 +6,11 @@ about line authorship: manual and other writers' changes during that interval
 are included.
 
 In Neovim, **Review** on an ordinary file prefers a captured Last Turn for that
-worktree. Its visible title names Last Turn, and **Scope** switches to all
-uncommitted changes or another explicit comparison. When no turn was captured,
-Review opens all uncommitted changes instead; nothing is substituted silently.
+worktree. Its visible title names Last Turn, and **Scope** switches to another
+range. When no turn was captured, Review compares against the branch upstream
+(Unpushed) and then all uncommitted changes; nothing is substituted silently.
+Choosing Last Turn when no turn exists opens an explanation instead of an empty
+patch.
 
 ## What is captured
 
