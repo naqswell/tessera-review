@@ -11,8 +11,8 @@ feedback, but they are drafted locally first. Saving a note never sends it.
 2. Select one line or a visual range.
 3. Press **Note** (`:ReviewNote`, or `Space n c`; a visual selection keeps its
    range) and write the comment.
-4. Press **Save** (`Ctrl-S` / `Cmd-S`). The note is stored as a draft and
-   nothing is delivered.
+4. Press **Save draft** (`Ctrl-S` / `Cmd-S`). The note is stored as a draft
+   and nothing is delivered.
 
 Both sides of a diff are commentable. The old side includes deleted lines and
 the old path of a rename; the new side includes added and context lines. In a
@@ -32,8 +32,11 @@ without a keyboard shortcut.
 **Notes** (`:ReviewNotes`, `Space n n`, or More → Notes) lists unsent notes for
 the current worktree. Each entry shows its path/range, the first comment line,
 and **Code changed** when the reviewed passage no longer matches the saved
-excerpt. `[x]` / `[ ]` changes whether a draft is included. **Send N** sends the
-selected drafts as one batch; by default every unsent note is selected.
+excerpt. `[x]` / `[ ]` changes whether a draft is included. **Send N** opens a confirmation
+showing the exact recipient, selected/total count and any `Code changed`
+warnings; it sends only after confirmation. `Space n S` / `:ReviewSend` opens
+the same confirmation directly. By default every unsent note is selected, and
+no Send action is offered without an assigned agent.
 
 The batch recipient is the exact agent assigned to this worktree. There is no
 terminal-focus or most-recent-session fallback. If no agent is assigned, the
