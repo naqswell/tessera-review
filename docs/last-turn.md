@@ -5,6 +5,11 @@ period of work by the assigned agent. It is an observed difference, not a claim
 about line authorship: manual and other writers' changes during that interval
 are included.
 
+In Neovim, **Review** on an ordinary file prefers a captured Last Turn for that
+worktree. Its visible title names Last Turn, and **Scope** switches to all
+uncommitted changes or another explicit comparison. When no turn was captured,
+Review opens all uncommitted changes instead; nothing is substituted silently.
+
 ## What is captured
 
 - A baseline snapshot when the assigned agent accepts a new user input.
