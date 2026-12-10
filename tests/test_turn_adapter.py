@@ -23,13 +23,16 @@ class OpenCodeAdapter(unittest.TestCase):
                              'json.dumps({"argv":sys.argv[1:],"input":json.load(sys.stdin)})+"\\n")\n')
         self.fake.chmod(0o700)
 
-    def run_adapter(self, script):
+    def run_adapter(self, script, extra_env=None):
         path = self.base / 'run.mjs'
         path.write_text(script)
-        result = subprocess.run(['bun', str(path)], capture_output=True, text=True, timeout=60,
-                                env={**os.environ, 'ADAPTER_LOG': str(self.log),
-                                     'TESSERA_REVIEW_RUNTIME': str(self.fake)})
+        env = {**os.environ, 'ADAPTER_LOG': str(self.log),
+               'TESSERA_REVIEW_RUNTIME': str(self.fake)}
+        env.update(extra_env or {})
+        result = subprocess.run(['bun', str(path)], capture_output=True, text=True, timeout=60, env=env)
         self.assertEqual(result.returncode, 0, result.stderr)
+        if not self.log.exists():
+            return []
         return [json.loads(line) for line in self.log.read_text().splitlines()]
 
     def test_v1_events_map_prompt_idle_and_error(self):
@@ -48,6 +51,21 @@ class OpenCodeAdapter(unittest.TestCase):
         self.assertEqual(rows[0]['input']['cwd'], '/repo')
         self.assertEqual(rows[2]['input']['reason'], 'boom')
         self.assertTrue(all(row['argv'] == ['turn', 'hook', 'opencode'] for row in rows))
+
+    def test_debug_log_records_runtime_exit_without_blocking(self):
+        fail = self.base / 'fail-runtime'
+        fail.write_text('#!/usr/bin/python3\nimport sys\nsys.exit(7)\n')
+        fail.chmod(0o700)
+        debug = self.base / 'debug.log'
+        plugin = json.dumps(str(ROOT / 'adapters/opencode/tessera-last-turn.js'))
+        self.run_adapter('''
+          import plugin from %s;
+          const server = await plugin.server({directory:'/repo'});
+          await server.event({event:{type:'session.execution.succeeded',data:{sessionID:'ses_7'}}});
+        ''' % plugin, {'TESSERA_REVIEW_RUNTIME': str(fail), 'TESSERA_OPENCODE_DEBUG': str(debug)})
+        rows = [json.loads(line) for line in debug.read_text().splitlines()]
+        self.assertTrue(any(row.get('type') == 'hook-result' and row.get('status') == 7 for row in rows))
+        self.assertEqual(rows[-1]['session'], 'ses_7')
 
     def test_v2_setup_registers_prompt_and_subscribes_to_idle(self):
         rows = self.run_adapter('''

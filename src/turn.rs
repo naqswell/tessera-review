@@ -76,6 +76,17 @@ struct Store {
     iterations: Vec<Turn>,
 }
 
+#[derive(Clone, Deserialize, Serialize)]
+struct Diagnostic {
+    version: u8,
+    worktree: String,
+    event: String,
+    session: String,
+    assigned: Option<super::feedback::Target>,
+    reason: String,
+    at: u64,
+}
+
 #[derive(Deserialize)]
 struct HookInput {
     #[serde(default)]
@@ -120,6 +131,46 @@ fn worktree_state(root: &str) -> Result<PathBuf> {
 
 fn store_file(root: &str) -> Result<PathBuf> {
     Ok(state_root()?.join(format!("{}.json", hash(root))))
+}
+
+fn diagnostic_file(root: &str) -> Result<PathBuf> {
+    Ok(state_root()?.join(format!("{}.diagnostic.json", hash(root))))
+}
+
+fn write_diagnostic(
+    root: &str,
+    event: &str,
+    session: &str,
+    assigned: Option<super::feedback::Target>,
+    reason: &str,
+) {
+    let value = Diagnostic {
+        version: 1,
+        worktree: root.to_owned(),
+        event: event.to_owned(),
+        session: session.to_owned(),
+        assigned,
+        reason: reason.to_owned(),
+        at: now(),
+    };
+    if let Ok(file) = diagnostic_file(root) {
+        let _ = super::feedback::save(&file, &value);
+    }
+}
+
+fn read_diagnostic(root: &str) -> Option<Diagnostic> {
+    let file = diagnostic_file(root).ok()?;
+    if !file.exists() {
+        return None;
+    }
+    let value: Diagnostic = serde_json::from_slice(&fs::read(file).ok()?).ok()?;
+    (value.version == 1 && value.worktree == root).then_some(value)
+}
+
+pub(crate) fn clear_diagnostic(root: &str) {
+    if let Ok(file) = diagnostic_file(root) {
+        let _ = fs::remove_file(file);
+    }
 }
 
 fn patch_dir(root: &str) -> Result<PathBuf> {
@@ -803,10 +854,20 @@ async fn hook(harness: &str, _args: &[OsString]) -> Result<()> {
     let Some(root) = worktree_from(input.cwd.as_deref()).await? else {
         return Ok(());
     };
-    let Some(target) = super::feedback::assigned_target(&root)? else {
-        return Ok(());
-    };
-    if !assigned(harness, &session, &target) {
+    let target = super::feedback::assigned_target(&root)?;
+    if let Some(target) = &target {
+        if !assigned(harness, &session, target) {
+            write_diagnostic(
+                &root,
+                &event,
+                &session,
+                Some(target.clone()),
+                "session-mismatch",
+            );
+            return Ok(());
+        }
+    } else {
+        write_diagnostic(&root, &event, &session, None, "not-assigned");
         return Ok(());
     }
     let _lock = lock_file_wait(&root, 30_000)?;
@@ -1007,6 +1068,7 @@ async fn hook(harness: &str, _args: &[OsString]) -> Result<()> {
     for path in removed {
         let _ = fs::remove_file(path);
     }
+    clear_diagnostic(&root);
     Ok(())
 }
 
@@ -1056,6 +1118,7 @@ async fn current(root: &str, json_output: bool) -> Result<()> {
                 "version": 1,
                 "worktree": root,
                 "assigned": super::feedback::assigned_target(root)?,
+                "last_ignored": read_diagnostic(root),
                 "current": active.map(view),
                 "latest": latest.map(view),
                 "iterations": list_summary(&store),
@@ -1072,7 +1135,26 @@ async fn current(root: &str, json_output: bool) -> Result<()> {
             turn.session,
             turn.files.len()
         ),
-        None => println!("No Last Turn iterations captured for {root}"),
+        None => {
+            println!("No Last Turn iterations captured for {root}");
+            if let Some(diagnostic) = read_diagnostic(root) {
+                if let Some(assigned) = diagnostic.assigned {
+                    println!(
+                        "Last {} from {} was ignored: {} (assigned {} {})",
+                        diagnostic.event,
+                        diagnostic.session,
+                        diagnostic.reason,
+                        assigned.host,
+                        assigned.session
+                    );
+                } else {
+                    println!(
+                        "Last {} from {} was ignored: {} (no agent assigned)",
+                        diagnostic.event, diagnostic.session, diagnostic.reason
+                    );
+                }
+            }
+        }
     }
     if let Some(turn) = active {
         println!("Running: {} (started {})", turn.id, turn.started_at);

@@ -103,6 +103,43 @@ surface. The adapter sends:
 OpenCode places the session id in `event.data.sessionID` for execution events.
 The adapter merges `data` and `properties` before sending the payload.
 
+The OpenCode adapter writes a diagnostic line only when
+`TESSERA_OPENCODE_DEBUG=/path` is set. The line includes the event, session,
+spawn status/signal and bounded stderr. Ordinary use remains quiet.
+
+## Assignment and diagnostics
+
+An exact session can be assigned without the native connected-session list:
+
+```sh
+pln agent --bind HOST SESSION
+```
+
+The host and session are validated syntactically, the command checks that the
+current directory is a Git worktree, and it writes the same explicit worktree
+binding used by the interactive picker. It deliberately does not claim that
+the session is connected: Last Turn only needs the exact session identity.
+Feedback delivery still depends on that host being a supported native Inbox
+recipient. `pln agent --clear` removes the assignment.
+
+When a hook arrives with no assignment or from a different session, the runtime
+records one small diagnostic per worktree:
+
+```text
+last-turn/<hash>.diagnostic.json
+{ "event": "prompt", "session": "ses_...", "assigned": null,
+  "reason": "not-assigned", "at": ... }
+```
+
+`pln turn current --json` includes `assigned` and `last_ignored`; the human
+form prints the ignored event and reason. Neovim Last Turn uses the same fields
+to explain that no agent is assigned, or that the assigned session differs from
+the latest event. A successful matching capture clears the diagnostic.
+
+One assignment remains in force per worktree. Other sessions are ignored and
+diagnosed; they never create, replace or capture an iteration automatically.
+Switch sessions explicitly with `pln agent` or `pln agent --bind`.
+
 ## CLI
 
 ```sh

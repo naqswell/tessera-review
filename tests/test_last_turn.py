@@ -232,6 +232,50 @@ class LastTurn(unittest.TestCase):
         self.assertEqual(state['status'], 'interrupted')
         self.assertIsNotNone(state['error'])
 
+    def test_unassigned_and_mismatched_hooks_are_visible(self):
+        # No assignment: the hook is silent on stdout/stderr, but not stateful.
+        self.hook('prompt', session='ses_none', harness='opencode', turn_id='t1')
+        unassigned = self.current()
+        self.assertIsNone(unassigned['assigned'])
+        self.assertEqual(unassigned['count'], 0)
+        self.assertEqual(unassigned['last_ignored']['reason'], 'not-assigned')
+        self.assertEqual(unassigned['last_ignored']['session'], 'ses_none')
+
+        # A different exact session is visible as a mismatch, not as an empty state.
+        self.bind(host='codex', session='thread-1')
+        self.hook('idle', session='ses_none', harness='opencode', turn_id='t2')
+        mismatch = self.current()
+        self.assertEqual(mismatch['assigned'], {'host': 'codex', 'session': 'thread-1'})
+        self.assertEqual(mismatch['last_ignored']['reason'], 'session-mismatch')
+        self.assertEqual(mismatch['last_ignored']['session'], 'ses_none')
+        self.assertEqual(mismatch['last_ignored']['assigned']['host'], 'codex')
+
+        # A matching capture clears the ignored diagnostic.
+        self.bind(host='opencode', session='ses_none')
+        self.hook('prompt', session='ses_none', harness='opencode', turn_id='t3')
+        (self.repo / 'file.txt').write_text('base\ncaptured\n')
+        self.hook('idle', session='ses_none', harness='opencode', turn_id='t3')
+        captured = self.current()
+        self.assertIsNone(captured['last_ignored'])
+        self.assertEqual(captured['latest']['status'], 'completed')
+
+    def test_bind_sets_an_exact_session_without_a_connected_inbox(self):
+        result = subprocess.run([self.pln, 'agent', '--bind', 'opencode', 'ses_manual'],
+                                cwd=self.repo, env=self.env, capture_output=True, text=True, timeout=20)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('ses_manual', result.stdout)
+        assigned = self.current()
+        self.assertEqual(assigned['assigned'], {'host': 'opencode', 'session': 'ses_manual'})
+        self.assertIsNone(assigned['last_ignored'])
+        self.hook('prompt', session='ses_manual', harness='opencode', turn_id='manual-1')
+        (self.repo / 'file.txt').write_text('base\nmanual\n')
+        self.hook('idle', session='ses_manual', harness='opencode', turn_id='manual-1')
+        self.assertEqual(self.current()['latest']['status'], 'completed')
+        bad = subprocess.run([self.pln, 'agent', '--bind', 'opencode', 'bad session'],
+                             cwd=self.repo, env=self.env, capture_output=True, text=True, timeout=20)
+        self.assertNotEqual(bad.returncode, 0)
+        self.assertIn('Invalid session', bad.stderr + bad.stdout)
+
     def test_other_sessions_and_unassigned_worktrees_are_ignored(self):
         self.bind()
         self.hook('UserPromptSubmit', session='other-thread', turn_id='turn-1')

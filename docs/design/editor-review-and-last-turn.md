@@ -39,7 +39,7 @@ Stage 1 (editor comments, anchors, local drafts, one task-scoped batch, native I
 
 Stage 2 harness adapters are implemented in `adapters/codex/hooks.json` and `adapters/opencode/tessera-last-turn.js`; separate live checks for Codex 0.174.0 and OpenCode 2.4.6 are recorded in `docs/reviews/2026-12-09-last-turn-capture.md`. They prove normal completed-turn capture and unchanged Git state, not every steering, continuation, error or restart boundary; normal captures are scoped as `prompt-stop` / `execution-idle`, while unsupported paths remain Incomplete.
 
-Stage 3 (Changes integration, running refresh, frozen completion, New changes, history, retention and saved-patch note anchors) is implemented in `src/turn.rs` and the tessera-nvim `last_turn` module. Stage 4 full cross-harness, Git, phone and installation acceptance, plus a separate review before publication, remains pending.
+Stage 3 (Changes integration, running refresh, frozen completion, New changes, history, retention and saved-patch note anchors) is implemented in `src/turn.rs` and the tessera-nvim `last_turn` module. Explicit assignment can use `pln agent --bind HOST SESSION` when a supported harness session is absent from the native connected-session list; unassigned and mismatched hook events produce a visible per-worktree diagnostic instead of an unexplained empty view. Stage 4 full cross-harness, Git, phone and installation acceptance, plus a separate review before publication, remains pending.
 
 ## Harness research, not implementation evidence
 

@@ -13,14 +13,11 @@ import { appendFileSync } from "node:fs";
 
 const runtime = () => process.env.TESSERA_REVIEW_RUNTIME || "tessera-review";
 
-function debug(event) {
+function debug(value) {
   const path = process.env.TESSERA_OPENCODE_DEBUG;
   if (!path) return;
   try {
-    appendFileSync(path, JSON.stringify({
-      type: event?.type,
-      session: event?.data?.sessionID || event?.properties?.sessionID,
-    }) + "\n");
+    appendFileSync(path, JSON.stringify(value) + "\n");
   } catch {
     // Diagnostics are optional.
   }
@@ -37,19 +34,40 @@ function send(event, properties = {}, extra = {}) {
   };
   if (!payload.session_id) return;
   try {
-    spawnSync(runtime(), ["turn", "hook", "opencode"], {
+    const capture = Boolean(process.env.TESSERA_OPENCODE_DEBUG);
+    const result = spawnSync(runtime(), ["turn", "hook", "opencode"], {
       input: JSON.stringify(payload),
-      stdio: ["pipe", "ignore", "ignore"],
+      stdio: capture ? ["pipe", "pipe", "pipe"] : ["pipe", "ignore", "ignore"],
       timeout: 120_000,
       env: process.env,
     });
-  } catch {
-    // Capture failures must never block OpenCode or change its permissions.
+    if (capture) {
+      debug({
+        type: "hook-result",
+        session: payload.session_id,
+        event: payload.event,
+        status: result.status,
+        signal: result.signal,
+        error: result.error?.message,
+        stdout: (result.stdout || "").toString().slice(0, 2000),
+        stderr: (result.stderr || "").toString().slice(0, 2000),
+      });
+    }
+  } catch (error) {
+    debug({
+      type: "hook-error",
+      session: payload.session_id,
+      event: payload.event,
+      error: error?.message || String(error),
+    });
   }
 }
 
 function handle(event) {
-  debug(event);
+  debug({
+    type: event?.type,
+    session: event?.data?.sessionID || event?.properties?.sessionID,
+  });
   const properties = { ...(event?.data || {}), ...(event?.properties || {}) };
   switch (event?.type) {
     case "session.next.prompt.admitted":

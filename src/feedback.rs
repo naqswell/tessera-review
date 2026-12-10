@@ -403,6 +403,14 @@ fn assigned_live(rows: &[Value], target: &Target) -> bool {
         .any(|row| row["host"] == target.host && row["session"] == target.session)
 }
 
+fn valid_identity(value: &str, limit: usize) -> bool {
+    !value.is_empty()
+        && value.len() <= limit
+        && value.chars().all(|character| {
+            character.is_ascii_alphanumeric() || matches!(character, '-' | '_' | '.' | ':')
+        })
+}
+
 async fn agent(native: &OsStr, args: &[OsString]) -> Result<i32> {
     let root = worktree(None).await?;
     let file = binding_file(&root)?;
@@ -412,6 +420,45 @@ async fn agent(native: &OsStr, args: &[OsString]) -> Result<i32> {
             fs::remove_file(file)?;
         }
         println!("Agent assignment cleared for this worktree.");
+        return Ok(0);
+    }
+    if args.len() == 3 && args[0] == OsStr::new("--bind") {
+        let host = args[1].to_str().context("Invalid host")?;
+        let session = args[2].to_str().context("Invalid session")?;
+        ensure!(
+            valid_identity(host, 64),
+            "Invalid host; use letters, digits, -_.: only"
+        );
+        ensure!(
+            valid_identity(session, 256),
+            "Invalid session; use letters, digits, -_.: only"
+        );
+        let target = Target {
+            host: host.to_owned(),
+            session: session.to_owned(),
+        };
+        let _lock = assignment_lock(&root)?;
+        let current = read_binding(&root)?;
+        let mut binding = current
+            .as_ref()
+            .filter(|binding| binding.to == target)
+            .cloned()
+            .unwrap_or(Binding {
+                version: 1,
+                worktree: root.clone(),
+                to: target,
+                thread_id: None,
+                pending_receipt: None,
+            });
+        if let Some(current) = current {
+            binding.thread_id = current.thread_id;
+        }
+        save(&file, &binding)?;
+        super::turn::clear_diagnostic(&root);
+        println!(
+            "Agent assignment: {} {} (this worktree only; Last Turn uses this exact session).",
+            binding.to.host, binding.to.session
+        );
         return Ok(0);
     }
     let inbox = Inbox::new(native).await?;
@@ -475,7 +522,7 @@ async fn agent(native: &OsStr, args: &[OsString]) -> Result<i32> {
                 .to_owned(),
         }
     } else {
-        bail!("Usage: pln agent [--json | --clear | HOST SESSION]")
+        bail!("Usage: pln agent [--json | --clear | --bind HOST SESSION | HOST SESSION]")
     };
     let _lock = assignment_lock(&root)?;
     let current = read_binding(&root)?;
@@ -485,7 +532,7 @@ async fn agent(native: &OsStr, args: &[OsString]) -> Result<i32> {
         .cloned()
         .unwrap_or(Binding {
             version: 1,
-            worktree: root,
+            worktree: root.clone(),
             to: target,
             thread_id: None,
             pending_receipt: None,
@@ -494,6 +541,7 @@ async fn agent(native: &OsStr, args: &[OsString]) -> Result<i32> {
         binding.thread_id = current.thread_id;
     }
     save(&file, &binding)?;
+    super::turn::clear_diagnostic(&root);
     println!(
         "Feedback recipient: {} {} (this worktree only).",
         binding.to.host, binding.to.session
