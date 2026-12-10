@@ -33,14 +33,16 @@ large mouse/touch cards. Enter inserts a newline; it never sends.
 ## Drafts, inclusion and sending
 
 The winbar/toolbar shows **Drafts N** instead of Notes. Tapping it opens the
-send sheet with every unsent draft included. Each row shows the path and range,
+send sheet with the saved selection included; a newly saved draft starts
+included. Each row shows the path and range,
 side, revision, first comment line, and **Code changed**, **Code unavailable** or
 **Code unchanged** as words. The header always shows the exact recipient
 (`host · session prefix`) and `N of M included`.
 
-`[x]` / `[ ]` on a row includes or excludes that draft. Rows for a pending batch
-are read-only. **Edit drafts** opens the management view for changing text,
-removing a draft, or changing inclusion; removal has its own confirmation.
+`[x]` / `[ ]` on a row includes or excludes that draft and persists the choice.
+Rows for a pending batch are read-only. **Edit drafts** opens the management view
+for changing text, removing a draft, or changing inclusion; removal has its own
+confirmation, and the edit form says **Save changes** and has no Send action.
 **Close** leaves drafts local. **Send N notes** is the only delivery action and
 the sheet itself is the confirmation.
 
@@ -51,9 +53,10 @@ couple of seconds; **Drafts N** opens the same sheet.
 
 The batch recipient is the exact agent assigned to this worktree. There is no
 terminal-focus or most-recent-session fallback. If no agent is assigned, there
-is no Send control: the primary action is **Assign agent…**. A disconnected
-assigned session warns and requires an explicit **Send anyway**; an invalid
-session blocks Send and offers **Reassign…**. A batch can contain notes from
+is no Send control: the primary action is **Assign agent…**. If the assigned
+session cannot be verified as connected, the sheet says so and requires an
+explicit **Send anyway**; **Reassign…** opens the agent picker. A delivery that
+cannot reach the session is retained as pending, never retargeted. A batch can contain notes from
 several paths and revisions; each note keeps its own revision, side, line range
 and original excerpt in the delivered message.
 
@@ -67,7 +70,8 @@ Inbox owns delivery; accepted/queued does not mean processed or fixed.
 The runtime writes a receipt before the native request and reuses that receipt
 and native idempotency key for retry. If the response is lost, a pending-delivery
 card offers **Retry**; it reuses the same batch and idempotency key. **Discard…**
-has its own confirmation and returns its comments to Drafts **unselected**,
+has its own confirmation and returns its comments to Drafts **unselected**, so
+they are not one tap away from being sent again,
 after warning that a native request accepted but not confirmed may already
 exist, so a later send can duplicate it. The terminal equivalents are:
 
