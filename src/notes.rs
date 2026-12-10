@@ -856,6 +856,7 @@ async fn discard(root: &str) -> Result<()> {
             }
             draft.status = "draft".into();
             draft.batch = None;
+            draft.selected = false;
             count += 1;
         }
     }

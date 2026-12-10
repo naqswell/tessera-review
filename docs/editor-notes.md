@@ -11,8 +11,11 @@ feedback, but they are drafted locally first. Saving a note never sends it.
 2. Select one line or a visual range.
 3. Press **Note** (`:ReviewNote`, or `Space n c`; a visual selection keeps its
    range) and write the comment.
-4. Press **Save draft** (`Ctrl-S` / `Cmd-S`). The note is stored as a draft
-   and nothing is delivered.
+4. Choose **Send note** to send this comment, or **Save draft** to keep it.
+
+`Send note` saves first and then opens the confirmation for exactly the current
+comment. Existing drafts are never added silently. `Save draft` only stores a
+draft locally; it never sends and never changes the assignment.
 
 Both sides of a diff are commentable. The old side includes deleted lines and
 the old path of a rename; the new side includes added and context lines. In a
@@ -23,26 +26,36 @@ Selected commits and branch comparisons retain their exact commit ids. A phone
 Changes diff maps the selected patch lines back to the reviewed file side.
 
 On a wide editor the form is centered beside the reviewed file; on the phone it
-uses the full width. The form shows the file, line range and original code
-excerpt, and provides large **Save** and **Cancel** controls. Mouse/touch works
-without a keyboard shortcut.
+uses the full width and keeps **Cancel**, **Save draft** and **Send note** in a
+top action strip so the software keyboard cannot cover them. All three are
+large mouse/touch cards. Enter inserts a newline; it never sends.
 
-## Notes, selection and sending
+## Drafts, inclusion and sending
 
-**Notes** (`:ReviewNotes`, `Space n n`, or More → Notes) lists unsent notes for
-the current worktree. Each entry shows its path/range, the first comment line,
-and **Code changed** when the reviewed passage no longer matches the saved
-excerpt. `[x]` / `[ ]` changes whether a draft is included. **Send N** opens a confirmation
-showing the exact recipient, selected/total count and any `Code changed`
-warnings; it sends only after confirmation. `Space n S` / `:ReviewSend` opens
-the same confirmation directly. By default every unsent note is selected, and
-no Send action is offered without an assigned agent.
+The winbar/toolbar shows **Drafts N** instead of Notes. Tapping it opens the
+send sheet with every unsent draft included. Each row shows the path and range,
+side, revision, first comment line, and **Code changed**, **Code unavailable** or
+**Code unchanged** as words. The header always shows the exact recipient
+(`host · session prefix`) and `N of M included`.
+
+`[x]` / `[ ]` on a row includes or excludes that draft. Rows for a pending batch
+are read-only. **Edit drafts** opens the management view for changing text,
+removing a draft, or changing inclusion; removal has its own confirmation.
+**Close** leaves drafts local. **Send N notes** is the only delivery action and
+the sheet itself is the confirmation.
+
+`Space n S` / `:ReviewSend` opens the same sheet with the previously selected
+drafts included. If nothing is selected, nothing is sent. After **Save draft** a
+persistent bar reports `Draft saved · Send all N` and does not disappear after a
+couple of seconds; **Drafts N** opens the same sheet.
 
 The batch recipient is the exact agent assigned to this worktree. There is no
-terminal-focus or most-recent-session fallback. If no agent is assigned, the
-Notes screen offers the normal agent picker and sending fails closed. A batch
-can contain notes from several paths and revisions; each note keeps its own
-revision, side, line range and original excerpt in the delivered message.
+terminal-focus or most-recent-session fallback. If no agent is assigned, there
+is no Send control: the primary action is **Assign agent…**. A disconnected
+assigned session warns and requires an explicit **Send anyway**; an invalid
+session blocks Send and offers **Reassign…**. A batch can contain notes from
+several paths and revisions; each note keeps its own revision, side, line range
+and original excerpt in the delivered message.
 
 Sending asks the agent to assess the notes and make justified fixes, explain
 disagreements, and answer notes that ask a question or request no edit. The
@@ -52,11 +65,11 @@ Inbox owns delivery; accepted/queued does not mean processed or fixed.
 ## Delivery status and retry
 
 The runtime writes a receipt before the native request and reuses that receipt
-and native idempotency key for retry. If the response is lost, Notes shows a
-**Retry delivery** action. If the batch cannot be confirmed, **Discard pending
-batch** returns its comments to unsent drafts after an explicit warning: a
-native request that was accepted but not confirmed may already exist, so a
-later send can duplicate it. The terminal equivalents are:
+and native idempotency key for retry. If the response is lost, a pending-delivery
+card offers **Retry**; it reuses the same batch and idempotency key. **Discard…**
+has its own confirmation and returns its comments to Drafts **unselected**,
+after warning that a native request accepted but not confirmed may already
+exist, so a later send can duplicate it. The terminal equivalents are:
 
 ```sh
 pln note retry
@@ -106,6 +119,9 @@ pln note retry
 
 The default Python suite includes `tests/test_editor_notes.py`, covering local
 drafts, multi-revision batches, exclusion, stale excerpts, path escape
-rejection, missing assignment, and same-key retry. The Neovim checks include
-`check_review_notes.lua` for ordinary files, both Diffview sides, the phone
-patch mapping, and the Notes controls.
+rejection, missing assignment, same-key retry, and discard returning drafts
+unselected. The Neovim checks include `check_review_notes.lua` for ordinary
+files, both Diffview sides, the phone patch mapping, the top action strip,
+persistent saved bar, explicit inclusion, unassigned and pending states, and
+the Drafts send sheet. `check_review_ui.lua` keeps `Drafts N` on the first phone
+row with a full-height touch target.
