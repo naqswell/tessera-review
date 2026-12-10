@@ -112,8 +112,61 @@ export const TesseraLastTurnPlugin = async (ctx) => {
   };
 };
 
+function status_value(value) {
+  return typeof value === "string" ? value : value?.type;
+}
+
+function tui_context(ctx) {
+  return typeof ctx?.ui?.router?.current === "function"
+    && typeof ctx?.data?.listen === "function"
+    && typeof ctx?.data?.session?.status === "function";
+}
+
+function setup_tui(ctx) {
+  const data = ctx.data.session;
+  const fallback = ctx?.directory || ctx?.cwd || process.cwd();
+  const last = new Map();
+  const directory = (sessionID) => {
+    const session = typeof data.get === "function" ? data.get(sessionID) : undefined;
+    return session?.directory || session?.project?.directory || fallback;
+  };
+  const check = (sessionID) => {
+    if (typeof sessionID !== "string" || !sessionID) return;
+    const root = typeof data.root === "function" ? (data.root(sessionID) || sessionID) : sessionID;
+    if (root !== sessionID) return; // child/subagent session
+    const status = status_value(data.status(root));
+    const previous = last.get(root);
+    if (status === "running" && previous !== "running") {
+      send("prompt", { sessionID: root, cwd: directory(root) });
+    } else if (status !== "running" && previous === "running") {
+      send("idle", { sessionID: root, cwd: directory(root) });
+    }
+    last.set(root, status);
+  };
+  // Seed the current route without emitting a baseline for a turn that was
+  // already in progress before the plugin loaded.
+  const route = ctx.ui.router.current();
+  if (route?.type === "session" && typeof route.sessionID === "string") {
+    last.set(route.sessionID, status_value(data.status(route.sessionID)));
+  }
+  const unsubscribe = ctx.data.listen(({ details } = {}) => {
+    if (!details) return;
+    check(details.data?.sessionID || details.data?.info?.sessionID || details.properties?.sessionID);
+  });
+  const timer = setInterval(() => {
+    const current = ctx.ui.router.current();
+    if (current?.type === "session") check(current.sessionID);
+  }, 250);
+  if (timer.unref) timer.unref();
+  return () => {
+    clearInterval(timer);
+    if (typeof unsubscribe === "function") unsubscribe();
+  };
+}
+
 async function setup(ctx) {
   const directory = ctx?.directory || ctx?.cwd || process.cwd();
+  if (tui_context(ctx)) return setup_tui(ctx);
   if (typeof ctx?.session?.hook === "function") {
     await ctx.session.hook("prompt", async (properties) => {
       send("prompt", { ...properties, cwd: properties?.cwd || directory });

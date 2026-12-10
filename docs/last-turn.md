@@ -103,6 +103,14 @@ surface. The adapter sends:
 OpenCode places the session id in `event.data.sessionID` for execution events.
 The adapter merges `data` and `properties` before sending the payload.
 
+OpenCode 2 TUI contexts do not expose the server's `session.hook("prompt")` and
+event-stream API. In that context the adapter observes the TUI session status:
+a root session transitioning to `running` requests the baseline, and leaving
+`running` requests idle. Child/subagent sessions are ignored, and a turn already
+running when the plugin loads is seeded without inventing a baseline. The
+normal boundary remains `execution-idle`; the TUI status transition is not
+claimed as an awaited prompt barrier.
+
 The OpenCode adapter writes a diagnostic line only when
 `TESSERA_OPENCODE_DEBUG=/path` is set. The line includes the event, session,
 spawn status/signal and bounded stderr. Ordinary use remains quiet.

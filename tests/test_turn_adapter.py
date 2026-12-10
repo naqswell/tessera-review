@@ -52,6 +52,33 @@ class OpenCodeAdapter(unittest.TestCase):
         self.assertEqual(rows[2]['input']['reason'], 'boom')
         self.assertTrue(all(row['argv'] == ['turn', 'hook', 'opencode'] for row in rows))
 
+    def test_v2_tui_status_transitions_supply_prompt_and_idle(self):
+        rows = self.run_adapter('''
+          import plugin from %s;
+          let status = 'idle'; let listen;
+          const ctx = {
+            directory: '/repo-tui',
+            ui: { router: { current: () => ({ type: 'session', sessionID: 'ses_tui' }) } },
+            data: {
+              listen: (fn) => { listen = fn; return () => {}; },
+              session: {
+                status: (_id) => status,
+                root: (id) => id,
+                get: (id) => ({ id, directory: '/repo-tui' }),
+              },
+            },
+          };
+          const cleanup = await plugin.setup(ctx);
+          status = 'running';
+          listen({ details: { type: 'session.status', data: { sessionID: 'ses_tui' } } });
+          status = 'idle';
+          listen({ details: { type: 'session.status', data: { sessionID: 'ses_tui' } } });
+          await cleanup();
+        ''' % json.dumps(str(ROOT / 'adapters/opencode/tessera-last-turn.js')))
+        self.assertEqual([row['input']['event'] for row in rows], ['prompt', 'idle'])
+        self.assertTrue(all(row['input']['session_id'] == 'ses_tui' for row in rows))
+        self.assertTrue(all(row['input']['cwd'] == '/repo-tui' for row in rows))
+
     def test_debug_log_records_runtime_exit_without_blocking(self):
         fail = self.base / 'fail-runtime'
         fail.write_text('#!/usr/bin/python3\nimport sys\nsys.exit(7)\n')
