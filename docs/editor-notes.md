@@ -48,7 +48,7 @@ the sheet itself is the confirmation.
 
 `Space n S` / `:ReviewSend` opens the same sheet with the previously selected
 drafts included. If nothing is selected, nothing is sent. After **Save draft** a
-persistent bar reports `Draft saved · Send all N` and does not disappear after a
+persistent bar reports `Draft saved · Drafts N` and does not disappear after a
 couple of seconds; **Drafts N** opens the same sheet.
 
 The batch recipient is the exact agent assigned to this worktree. There is no
