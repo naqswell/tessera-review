@@ -31,7 +31,7 @@ pln uncommitted         # From the intended worktree
 
 Python 3 is required for preserving native JSON settings. Rust/rustup builds the native Tessera runtime during source installation. Neovim, Rex and agent authentication are not required. With Rex selected, its existing CLI is also required. See [manual worktree review](docs/manual-review.md) for existing shells, comparison modes and feedback ownership.
 
-Use [ordinary review and Send Feedback](docs/manual-feedback.md). Choose a connected recipient once with pln agent (or Review in Neovim), then the normal native button delivers global, file and line comments. Plannotator UI is unchanged; no Threads navigation is required.
+Use [ordinary review and Send Feedback](docs/manual-feedback.md). Choose a connected recipient once with pln agent (or Review in Neovim), then the normal native button delivers global, file and line comments. For an exact harness session not exposed in that list, `pln agent --bind HOST SESSION` writes the explicit assignment; it does not certify native feedback delivery. Plannotator UI is unchanged; no Threads navigation is required.
 
 Neovim can also draft [editor notes](docs/editor-notes.md) on ordinary files
 and either side of a diff, including deleted lines and selected commits. Saving
